@@ -9,7 +9,7 @@
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Pacifico&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="css/style.css" />
 </head>
 <body>
@@ -41,6 +41,7 @@
       <symbol id="i-medal" viewBox="0 0 24 24"><path d="M7.21 15 2.66 7.14a2 2 0 0 1 .13-2.2L4.4 2.8A2 2 0 0 1 6 2h12a2 2 0 0 1 1.6.8l1.6 2.14a2 2 0 0 1 .14 2.2L16.79 15"/><path d="M11 12 5.12 2.2"/><path d="m13 12 5.88-9.8"/><path d="M8 7h8"/><circle cx="12" cy="17" r="5"/><path d="M12 18v-2h-.5"/></symbol>
       <symbol id="i-award" viewBox="0 0 24 24"><circle cx="12" cy="8" r="6"/><path d="M15.477 12.89 17 22l-5-3-5 3 1.523-9.11"/></symbol>
       <symbol id="i-crown" viewBox="0 0 24 24"><path d="m2 4 3 12h14l3-12-6 7-4-7-4 7-6-7Z"/><path d="M5 20h14"/></symbol>
+      <symbol id="i-sparkles" viewBox="0 0 24 24"><path d="m12 3-1.9 5.8a2 2 0 0 1-1.287 1.288L3 12l5.8 1.9a2 2 0 0 1 1.288 1.287L12 21l1.9-5.8a2 2 0 0 1 1.287-1.288L21 12l-5.8-1.9a2 2 0 0 1-1.288-1.287L12 3Z"/><path d="M5 3v4"/><path d="M3 5h4"/><path d="M19 17v4"/><path d="M17 19h4"/></symbol>
       <symbol id="i-home" viewBox="0 0 24 24"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/><polyline points="9 22 9 12 15 12 15 22"/></symbol>
       <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></symbol>
       <symbol id="i-plus" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="M12 5v14"/></symbol>
@@ -191,9 +192,17 @@
       </div>
 
       <div class="menu-footer reveal delay-2">
-        <span>محتوى توعوي — لا يغني عن استشارة طبية</span>
-        <span class="footer-line"></span>
-        <span class="connection"><span class="status-dot" id="connectionDot"></span><span id="connectionState">جارٍ الاتصال…</span></span>
+        <div class="footer-credit">
+          <span class="footer-credit-spark footer-credit-spark-one"><svg class="icon"><use href="#i-sparkles" /></svg></span>
+          <span class="footer-credit-label">صُنع بشغف بواسطة</span>
+          <strong class="footer-credit-name">Mohamed Dhahri</strong>
+          <span class="footer-credit-spark footer-credit-spark-two"><svg class="icon"><use href="#i-sparkles" /></svg></span>
+        </div>
+        <div class="footer-meta">
+          <span>محتوى توعوي — لا يغني عن استشارة طبية</span>
+          <span class="footer-line"></span>
+          <span class="connection"><span class="status-dot" id="connectionDot"></span><span id="connectionState">جارٍ الاتصال…</span></span>
+        </div>
       </div>
     </section>
 
@@ -407,27 +416,16 @@
         </div>
         <div class="game-progress" aria-hidden="true"><span id="qProgress"></span></div>
 
-        <div class="question-deck reveal">
-          <span class="deck-layer deck-layer-two" aria-hidden="true"></span>
-          <span class="deck-layer deck-layer-one" aria-hidden="true"></span>
-          <div class="question-card">
-            <span class="question-watermark" id="qWatermark" aria-hidden="true">01</span>
-            <div class="question-card-top">
-              <span class="question-badge" id="qBadge">سؤال توعوي</span>
-              <span class="question-number" id="qNumber">01</span>
-            </div>
-            <h2 id="qTitle">—</h2>
-            <p class="question-note" id="qNote"></p>
+        <div class="question-card">
+          <div class="question-card-top">
+            <span class="question-badge" id="qBadge">سؤال توعوي</span>
+            <span class="question-number" id="qNumber">01</span>
           </div>
+          <h2 id="qTitle">—</h2>
+          <p class="question-note" id="qNote"></p>
         </div>
 
-        <div class="deck-path">
-          <div class="deck-path-head">
-            <span class="deck-path-title"><svg class="icon"><use href="#i-layers" /></svg> مسار الأسئلة</span>
-            <small id="deckPathNote"></small>
-          </div>
-          <div class="deck-rail" id="deckRail" aria-label="بطاقات الأسئلة السبعة"></div>
-        </div>
+        <div class="question-steps" id="deckRail" aria-label="مراحل الأسئلة السبعة"></div>
 
         <div class="options-panel">
           <div class="options-head">
@@ -441,7 +439,7 @@
           <div class="answer-status" id="answerStatus" aria-live="polite"></div>
           <div class="host-game-controls" id="hostGameControls">
             <div class="answered-meter">
-              <div class="answered-meter-head"><span>الإجابات الواردة</span><strong id="answeredCount">0 / 0</strong></div>
+              <div class="answered-meter-head"><span>الإجابات الواردة</span><strong id="answeredCount">0 من 0</strong></div>
               <div class="meter-track"><div class="meter-fill" id="answeredMeter"></div></div>
             </div>
             <button type="button" class="primary-btn" id="revealBtn" disabled>

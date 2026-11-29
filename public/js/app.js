@@ -500,19 +500,16 @@ function myPlayer() {
 function renderDeckRail(index) {
   const rail = $('#deckRail');
   if (!rail) return;
-  const note = $('#deckPathNote');
-  if (note) note.textContent = `السؤال ${index + 1} من ${QUESTIONS.length}`;
   rail.innerHTML = QUESTIONS.map((question, i) => {
     const status = i < index ? 'is-done' : (i === index ? 'is-current' : '');
-    const mark = i < index ? icon('check') : String(i + 1).padStart(2, '0');
+    const mark = i < index ? icon('check') : String(i + 1);
     return `
-      <div class="deck-mini ${status}" title="${escapeHtml(question.title)}">
-        <span class="deck-mini-num">${mark}</span>
-        <span class="deck-mini-label">${escapeHtml(question.short || question.title)}</span>
+      <div class="step-dot ${status}" title="${escapeHtml(question.title)}" aria-label="السؤال ${i + 1}">
+        <span>${mark}</span>
       </div>`;
   }).join('');
   requestAnimationFrame(() => {
-    const current = rail.querySelector('.deck-mini.is-current');
+    const current = rail.querySelector('.step-dot.is-current');
     if (current && rail.scrollWidth > rail.clientWidth + 2) {
       current.scrollIntoView({ block: 'nearest', inline: 'center' });
     }
@@ -529,7 +526,6 @@ function renderQuestion() {
   $('#qTotal').textContent = String(QUESTION_COUNT);
   $('#qRoomName').textContent = room.name;
   $('#qNumber').textContent = String(index + 1).padStart(2, '0');
-  $('#qWatermark').textContent = String(index + 1).padStart(2, '0');
   $('#qBadge').textContent = 'سؤال توعوي';
   $('#qTitle').textContent = question.title;
   $('#qNote').textContent = question.note;
@@ -550,7 +546,7 @@ function renderQuestion() {
         <span class="option-check">${icon('check')}</span>
       </button>
     `).join('');
-    const card = $('.question-deck .question-card');
+    const card = $('#screen-question .question-card');
     if (card) {
       card.style.animation = 'none';
       void card.offsetWidth;
