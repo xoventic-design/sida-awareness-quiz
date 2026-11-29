@@ -1,0 +1,13 @@
+services:
+  - type: web
+    name: sida-awareness-quiz
+    runtime: python
+    plan: free
+    buildCommand: ""
+    startCommand: python server.py
+    healthCheckPath: /api/health
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.12.6"
+      - key: PUBLIC_BASE_URL
+        sync: false

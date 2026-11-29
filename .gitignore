@@ -1,0 +1,6 @@
+data/rooms.json
+data/*.tmp
+__pycache__/
+*.pyc
+.env
+.DS_Store
