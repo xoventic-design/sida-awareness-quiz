@@ -2,10 +2,13 @@
    تحدي التوعية — clean health-awareness theme
    ========================================================================== */
 :root {
-  --bg: #faf7f3;
-  --bg-soft: #f4ede6;
-  --surface: #ffffff;
-  --surface-2: #fdf9f6;
+  --bg: #fbf7ee;
+  --bg-soft: #f4ecdc;
+  --paper-line: rgba(91, 112, 128, 0.085);
+  --paper-margin: rgba(180, 35, 42, 0.14);
+  --paper-rule-gap: 32px;
+  --surface: #fffdf8;
+  --surface-2: #fbf5ea;
   --ink: #2a1f1c;
   --text: #2a1f1c;
   --muted: #7c6b64;
@@ -47,10 +50,19 @@ body {
   line-height: 1.8;
   overflow-x: hidden;
   -webkit-font-smoothing: antialiased;
-  background:
-    radial-gradient(900px 520px at 92% -8%, #fbe7e4 0%, transparent 62%),
-    radial-gradient(800px 480px at -6% 108%, #e8f3f0 0%, transparent 58%),
-    var(--bg);
+  background-color: var(--bg);
+  background-image:
+    linear-gradient(270deg,
+      transparent 0 calc(clamp(28px, 6vw, 92px) - 1px),
+      var(--paper-margin) calc(clamp(28px, 6vw, 92px) - 1px) clamp(28px, 6vw, 92px),
+      transparent clamp(28px, 6vw, 92px)),
+    repeating-linear-gradient(180deg,
+      transparent 0 calc(var(--paper-rule-gap) - 1px),
+      var(--paper-line) calc(var(--paper-rule-gap) - 1px) var(--paper-rule-gap)),
+    radial-gradient(900px 520px at 92% -8%, rgba(251, 231, 228, 0.72) 0%, transparent 62%),
+    radial-gradient(800px 480px at -6% 108%, rgba(232, 243, 240, 0.6) 0%, transparent 58%),
+    radial-gradient(circle at 18% 24%, rgba(255, 255, 255, 0.72), transparent 46%);
+  background-attachment: fixed, fixed, scroll, scroll, scroll;
 }
 
 button, input { font: inherit; }
@@ -85,8 +97,8 @@ a { color: inherit; }
    ========================================================================== */
 .ambient { position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
 .ambient-glow { position: absolute; border-radius: 50%; filter: blur(90px); opacity: 0.5; }
-.ambient-glow-a { width: 40vw; height: 40vw; background: #f6d9d4; top: -18vw; inset-inline-end: -8vw; }
-.ambient-glow-b { width: 34vw; height: 34vw; background: #d8ece6; bottom: -16vw; inset-inline-start: -10vw; opacity: 0.6; }
+.ambient-glow-a { width: 40vw; height: 40vw; background: #f1dfc4; top: -18vw; inset-inline-end: -8vw; opacity: 0.38; }
+.ambient-glow-b { width: 34vw; height: 34vw; background: #dce7e4; bottom: -16vw; inset-inline-start: -10vw; opacity: 0.42; }
 .cursor-glow {
   position: fixed; left: 0; top: 0; z-index: -1; pointer-events: none;
   width: 360px; height: 360px; margin-left: -180px; margin-top: -180px;
@@ -449,10 +461,15 @@ a { color: inherit; }
    Panels / forms
    ========================================================================== */
 .panel-wrap {
-  max-width: 1180px; margin: 0 auto; background: var(--surface);
+  position: relative; max-width: 1180px; margin: 0 auto;
   border: 1px solid var(--line); border-radius: var(--radius-lg);
   padding: clamp(22px, 3vw, 38px); box-shadow: var(--shadow-sm);
+  background:
+    linear-gradient(270deg, transparent 0 20px, rgba(180, 35, 42, 0.06) 20px 21px, transparent 21px),
+    repeating-linear-gradient(180deg, transparent 0 calc(var(--paper-rule-gap) - 1px), rgba(91, 112, 128, 0.035) calc(var(--paper-rule-gap) - 1px) var(--paper-rule-gap)),
+    linear-gradient(180deg, var(--surface), var(--surface-2));
 }
+.panel-wrap > *, .about-section > * { position: relative; z-index: 1; }
 .panel-wrap::after, .about-section::after {
   content: ''; position: absolute; inset: 7px; z-index: 0; pointer-events: none;
   border: 1px solid rgba(180, 35, 42, 0.12); border-radius: calc(var(--radius-lg) - 7px);
@@ -1007,7 +1024,9 @@ input:focus { border-color: var(--crimson); box-shadow: 0 0 0 3px rgba(180, 35, 
   margin-top: clamp(24px, 4vw, 46px);
   border: 1px solid var(--line);
   border-radius: var(--radius-lg);
-  background: var(--surface);
+  background:
+    repeating-linear-gradient(180deg, transparent 0 calc(var(--paper-rule-gap) - 1px), rgba(91, 112, 128, 0.028) calc(var(--paper-rule-gap) - 1px) var(--paper-rule-gap)),
+    linear-gradient(180deg, var(--surface), var(--surface-2));
   padding: clamp(18px, 3vw, 32px);
   box-shadow: var(--shadow-sm);
 }
