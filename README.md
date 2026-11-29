@@ -47,6 +47,15 @@ cloudflared tunnel --url http://127.0.0.1:3000
 
 بعض الأسئلة لها أكثر من إجابة صحيحة. اللاعب يختار إجابة واحدة، وأي إجابة من المجموعة الصحيحة تُحتسب `+1`، وعند الكشف تُعرض كل الإجابات الصحيحة.
 
+### صور القسم التوعوي
+
+الصور الفوتوغرافية في `public/assets/` من [Pexels](https://www.pexels.com/license/) (ترخيص مجاني للاستخدام):
+
+- [عينات دم لاختبار HIV](https://www.pexels.com/photo/blood-samples-for-hiv-test-10963257/)
+- [مصافحة بين أصدقاء](https://www.pexels.com/photo/photo-of-people-doing-handshakes-3184416/)
+- [أقراص علاج](https://www.pexels.com/photo/white-medicine-pills-on-gray-surface-3923174/)
+- [شريط التوعية الأحمر](https://www.pexels.com/photo/man-with-red-ribbon-on-clothing-6303666/)
+
 ## النشر على GitHub و Render
 
 GitHub Pages لا يشغّل Python ولا يدعم Server-Sent Events، لذلك لا يمكن استخدامه لتشغيل هذه اللعبة كما هي. GitHub يُستخدم لحفظ الكود، وRender يشغّل السيرفر.

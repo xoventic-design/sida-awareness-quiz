@@ -800,23 +800,36 @@ input:focus { border-color: var(--crimson); box-shadow: 0 0 0 3px rgba(180, 35, 
 .about-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
 .about-card {
   border: 1px solid var(--line); border-radius: var(--radius-md); background: var(--surface-2);
-  padding: 16px 14px; transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+  overflow: hidden; transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
   animation: fadeUp 0.5s ease both;
 }
 .about-card:nth-child(2) { animation-delay: 70ms; }
 .about-card:nth-child(3) { animation-delay: 140ms; }
 .about-card:nth-child(4) { animation-delay: 210ms; }
-.about-card:hover { transform: translateY(-3px); box-shadow: var(--shadow-sm); border-color: var(--line-strong); }
-.about-card h3 { font-family: var(--font-head); font-size: 14px; margin: 10px 0 6px; }
+.about-card:hover { transform: translateY(-3px); box-shadow: var(--shadow-md); border-color: var(--line-strong); }
+.about-photo-wrap { position: relative; aspect-ratio: 16 / 9; overflow: hidden; background: #f2e6e0; }
+.about-photo-wrap::after {
+  content: ''; position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(180deg, rgba(20, 10, 8, 0) 42%, rgba(20, 10, 8, 0.28) 100%);
+}
+.about-photo {
+  display: block; width: 100%; height: 100%; object-fit: cover;
+  transition: transform 0.5s ease;
+}
+.about-card:hover .about-photo { transform: scale(1.055); }
+.about-card-body { padding: 12px 14px 15px; }
+.about-card h3 { font-family: var(--font-head); font-size: 14px; margin: 0 0 6px; }
 .about-card p { font-size: 12px; color: var(--muted); line-height: 1.95; margin: 0; }
 .about-icon {
+  position: absolute; inset-inline-start: 11px; inset-block-end: 11px; z-index: 1;
   width: 38px; height: 38px; border-radius: 11px; display: grid; place-items: center;
-  background: var(--crimson-soft); color: var(--crimson); border: 1px solid #f0d4d0;
+  background: rgba(255, 255, 255, 0.94); color: var(--crimson); border: 1px solid #f0d4d0;
+  box-shadow: 0 4px 14px rgba(40, 20, 14, 0.18); backdrop-filter: blur(6px);
 }
 .about-icon .icon { width: 19px; height: 19px; }
-.about-icon.is-teal { background: var(--teal-soft); color: var(--teal); border-color: #cfe4df; }
-.about-icon.is-safe { background: var(--green-soft); color: var(--green); border-color: #cfe6dd; }
-.about-icon.is-heart { background: var(--amber-soft); color: var(--amber); border-color: #ecd9ac; }
+.about-icon.is-teal { color: var(--teal); border-color: #cfe4df; }
+.about-icon.is-safe { color: var(--green); border-color: #cfe6dd; }
+.about-icon.is-heart { color: var(--amber); border-color: #ecd9ac; }
 
 /* ==========================================================================
    Create: host role
