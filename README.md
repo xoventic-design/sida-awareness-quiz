@@ -47,10 +47,16 @@ cloudflared tunnel --url http://127.0.0.1:3000
 
 بعض الأسئلة لها أكثر من إجابة صحيحة. اللاعب يختار إجابة واحدة، وأي إجابة من المجموعة الصحيحة تُحتسب `+1`، وعند الكشف تُعرض كل الإجابات الصحيحة.
 
-### صور القسم التوعوي
+### الصور الفوتوغرافية
 
-الصور الفوتوغرافية في `public/assets/` من [Pexels](https://www.pexels.com/license/) (ترخيص مجاني للاستخدام):
+كل الصور في `public/assets/` من [Pexels](https://www.pexels.com/license/) (ترخيص مجاني للاستخدام):
 
+**الصفحة الرئيسية:**
+- [صورة الغلاف](https://www.pexels.com/photo/6303653/)
+- [بطاقة معلومات](https://www.pexels.com/photo/5712691/)
+- [لافتة توعية](https://www.pexels.com/photo/6303790/)
+
+**القسم التوعوي:**
 - [عينات دم لاختبار HIV](https://www.pexels.com/photo/blood-samples-for-hiv-test-10963257/)
 - [مصافحة بين أصدقاء](https://www.pexels.com/photo/photo-of-people-doing-handshakes-3184416/)
 - [أقراص علاج](https://www.pexels.com/photo/white-medicine-pills-on-gray-surface-3923174/)
