@@ -850,7 +850,7 @@ async function restoreSession() {
 /* Event wiring                                                              */
 /* ------------------------------------------------------------------------- */
 $('#hostBtn').addEventListener('click', () => { beep(620, 0.07); showScreen('create'); });
-$('#joinBtn').addEventListener('click', () => { beep(560, 0.07); showScreen('join'); });
+$('#openJoinBtn').addEventListener('click', () => { beep(560, 0.07); showScreen('join'); });
 $('#brandHome').addEventListener('click', () => exitToMenu());
 $('#brandHome').addEventListener('keydown', (event) => {
   if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); exitToMenu(); }
@@ -973,6 +973,15 @@ $('#joinBtn').addEventListener('click', async () => {
   } finally {
     button.disabled = false;
   }
+});
+
+['#joinCode', '#joinName'].forEach((selector) => {
+  $(selector).addEventListener('keydown', (event) => {
+    if (event.key === 'Enter') {
+      event.preventDefault();
+      $('#joinBtn').click();
+    }
+  });
 });
 
 $('#startBtn').addEventListener('click', async () => {
