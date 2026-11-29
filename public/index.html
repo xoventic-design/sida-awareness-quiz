@@ -187,7 +187,7 @@
           <div>
             <div class="eyebrow">إعداد الغرفة</div>
             <h2 id="createTitle">جهّز غرفتك</h2>
-            <p>اختر اسم الغرفة وعدد اللاعبين ووقت كل سؤال.</p>
+            <p>اختر اسم الغرفة ودورك وعدد اللاعبين ومدة السؤال.</p>
           </div>
           <span class="head-icon"><svg class="icon"><use href="#i-users" /></svg></span>
         </div>
@@ -239,9 +239,29 @@
             </div>
           </div>
 
-          <div class="times-box">
-            <div class="times-box-head"><span>تعديل كل سؤال</span><small>5 – 180 ثانية</small></div>
-            <div class="times-grid" id="questionTimes"></div>
+          <div class="setup-preview" id="setupPreview">
+            <div class="setup-preview-head">
+              <span class="setup-preview-icon"><svg class="icon"><use href="#i-check-circle" /></svg></span>
+              <div>
+                <strong>لمحة عن إعداداتك</strong>
+                <small id="setupReady">اكتب اسم الغرفة لإتمام الإعداد</small>
+              </div>
+            </div>
+            <div class="setup-stats">
+              <div class="setup-stat">
+                <span class="setup-stat-icon"><svg class="icon"><use href="#i-shield" /></svg></span>
+                <small>دورك</small><strong id="setupRole">مضيف فقط</strong>
+              </div>
+              <div class="setup-stat">
+                <span class="setup-stat-icon"><svg class="icon"><use href="#i-users" /></svg></span>
+                <small>اللاعبون</small><strong id="setupPlayers">غير محدود</strong>
+              </div>
+              <div class="setup-stat">
+                <span class="setup-stat-icon"><svg class="icon"><use href="#i-clock" /></svg></span>
+                <small>زمن السؤال</small><strong id="setupTime">20 ثانية</strong>
+              </div>
+            </div>
+            <div class="setup-meter"><span id="setupMeterFill"></span></div>
           </div>
 
           <div class="form-actions">

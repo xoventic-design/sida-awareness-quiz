@@ -331,31 +331,21 @@ function fallBackToPolling() {
 /* ------------------------------------------------------------------------- */
 /* Screen: create                                                            */
 /* ------------------------------------------------------------------------- */
-function buildTimeSteppers() {
-  const container = $('#questionTimes');
-  container.innerHTML = QUESTIONS.map((question, index) => `
-    <div class="time-item" data-index="${index}">
-      <span>السؤال ${index + 1}</span>
-      <strong data-value>${state.timeValues[index]}</strong>
-      <small>ثانية</small>
-      <div class="time-steppers">
-        <button type="button" data-step="-5" aria-label="إنقاص زمن السؤال ${index + 1}">−</button>
-        <button type="button" data-step="5" aria-label="زيادة زمن السؤال ${index + 1}">+</button>
-      </div>
-    </div>
-  `).join('');
+function updateSetupPreview() {
+  const roomNameReady = $('#roomName').value.trim().length >= 2;
+  const hostReady = !state.hostPlays || $('#hostName').value.trim().length >= 2;
+  const ready = roomNameReady && hostReady;
 
-  container.addEventListener('click', (event) => {
-    const button = event.target.closest('button[data-step]');
-    if (!button) return;
-    const item = button.closest('.time-item');
-    const index = Number(item.dataset.index);
-    const next = Math.min(180, Math.max(5, state.timeValues[index] + Number(button.dataset.step)));
-    state.timeValues[index] = next;
-    item.querySelector('[data-value]').textContent = String(next);
-    $$('#timePresets .chip').forEach((chip) => chip.classList.remove('selected'));
-    beep(520, 0.05);
-  });
+  $('#setupRole').textContent = state.hostPlays ? 'مضيف ولاعب' : 'مضيف فقط';
+  $('#setupPlayers').textContent = state.limit === 'unlimited' ? 'غير محدود' : `${state.limit} لاعبين`;
+  $('#setupTime').textContent = `${state.timeValues[0]} ثانية`;
+  $('#setupReady').textContent = ready
+    ? 'كل شيء جاهز! يمكنك إنشاء الغرفة.'
+    : (!roomNameReady ? 'اكتب اسم الغرفة لإتمام الإعداد' : 'اكتب اسمك كلاعب لإتمام الإعداد');
+  $('#setupPreview').classList.toggle('is-ready', ready);
+  const done = Number(roomNameReady) + (state.hostPlays ? Number(hostReady) : 0);
+  const total = state.hostPlays ? 2 : 1;
+  $('#setupMeterFill').style.width = `${Math.round((done / total) * 100)}%`;
 }
 
 /* ------------------------------------------------------------------------- */
@@ -929,18 +919,16 @@ $('#limitChips').addEventListener('click', (event) => {
   if (!chip) return;
   state.limit = chip.dataset.value;
   $$('#limitChips .chip').forEach((node) => node.classList.toggle('selected', node === chip));
+  updateSetupPreview();
   beep(540, 0.05);
 });
 
 $('#timePresets').addEventListener('click', (event) => {
   const chip = event.target.closest('.chip');
   if (!chip) return;
-  const seconds = Number(chip.dataset.value);
-  state.timeValues = Array(QUESTION_COUNT).fill(seconds);
+  state.timeValues = Array(QUESTION_COUNT).fill(Number(chip.dataset.value));
   $$('#timePresets .chip').forEach((node) => node.classList.toggle('selected', node === chip));
-  $$('#questionTimes .time-item').forEach((item, index) => {
-    item.querySelector('[data-value]').textContent = String(state.timeValues[index]);
-  });
+  updateSetupPreview();
   beep(600, 0.05);
 });
 
@@ -950,9 +938,13 @@ $('#hostMode').addEventListener('click', (event) => {
   state.hostPlays = card.dataset.hostPlays === 'yes';
   $$('#hostMode .mode-card').forEach((node) => node.classList.toggle('selected', node === card));
   $('#hostNameField').hidden = !state.hostPlays;
+  updateSetupPreview();
   if (state.hostPlays) $('#hostName').focus();
   beep(560, 0.05);
 });
+
+$('#roomName').addEventListener('input', updateSetupPreview);
+$('#hostName').addEventListener('input', updateSetupPreview);
 
 $('#createBtn').addEventListener('click', async () => {
   const name = $('#roomName').value.trim();
@@ -1205,7 +1197,7 @@ document.addEventListener('visibilitychange', () => {
 /* ------------------------------------------------------------------------- */
 async function boot() {
   renderSoundIcon();
-  buildTimeSteppers();
+  updateSetupPreview();
   $$('#limitChips .chip').forEach((chip) => chip.classList.toggle('selected', chip.dataset.value === state.limit));
   try {
     state.config = await api('/api/config');
