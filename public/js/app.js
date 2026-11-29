@@ -37,6 +37,7 @@ const state = {
   source: null,
   audio: null,
   toastCount: 0,
+  countToken: 0,
   streamFailures: 0,
   streamReady: false,
   streamWatchdog: null,
@@ -671,6 +672,7 @@ function renderReveal() {
     const hostChip = room.hostPlayerId === player.id ? ' <span class="host-chip">مضيف</span>' : '';
     return `
       <div class="score-row" style="animation-delay:${i * 55}ms">
+        <span class="score-fill" style="width:${(player.score / QUESTION_COUNT) * 100}%"></span>
         ${avatarHtml(player)}
         <span class="player-name">${escapeHtml(player.name)}${hostChip}</span>
         <span class="choice-mini">${player.choice ? `(${player.choice})` : '(—)'}</span>
@@ -700,6 +702,29 @@ function renderReveal() {
 /* ------------------------------------------------------------------------- */
 /* Screen: final                                                             */
 /* ------------------------------------------------------------------------- */
+function animateFinalCounts() {
+  const token = ++state.countToken;
+  const nodes = $$('#finalStats [data-count]');
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  nodes.forEach((node, i) => {
+    const target = Number(node.dataset.count);
+    const suffix = node.dataset.suffix || '';
+    if (reduced || !Number.isFinite(target)) {
+      node.textContent = `${target || 0}${suffix}`;
+      return;
+    }
+    const start = performance.now() + i * 90;
+    const step = (now) => {
+      if (token !== state.countToken) return;
+      const t = Math.min(1, Math.max(0, (now - start) / 700));
+      const eased = 1 - Math.pow(1 - t, 3);
+      node.textContent = `${Math.round(target * eased)}${suffix}`;
+      if (t < 1) requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+  });
+}
+
 function renderFinal() {
   stopTimer();
   const room = state.room;
@@ -713,15 +738,16 @@ function renderFinal() {
   const accuracy = sorted.length ? Math.round((totalCorrect / (sorted.length * QUESTION_COUNT)) * 100) : 0;
 
   $('#finalStats').innerHTML = [
-    { value: sorted.length, label: 'لاعب' },
-    { value: QUESTION_COUNT, label: 'أسئلة' },
-    { value: `${top[0]?.score ?? 0} من ${QUESTION_COUNT}`, label: 'أعلى نتيجة' },
-    { value: `${accuracy}%`, label: 'دقة الإجابات' },
+    { count: sorted.length, suffix: '', label: 'لاعب' },
+    { count: QUESTION_COUNT, suffix: '', label: 'أسئلة' },
+    { count: top[0]?.score ?? 0, suffix: ` من ${QUESTION_COUNT}`, label: 'أعلى نتيجة' },
+    { count: accuracy, suffix: '%', label: 'دقة الإجابات' },
   ].map((item) => `
     <div class="final-stat">
-      <strong>${item.value}</strong>
+      <strong data-count="${item.count}" data-suffix="${item.suffix}">0${item.suffix}</strong>
       <span>${item.label}</span>
     </div>`).join('');
+  animateFinalCounts();
 
   $('#podium').innerHTML = order.map((position, slot) => {
     const player = top[position];
