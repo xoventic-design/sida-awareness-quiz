@@ -62,6 +62,7 @@
     <span class="ambient-glow ambient-glow-a"></span>
     <span class="ambient-glow ambient-glow-b"></span>
   </div>
+  <div class="cursor-glow" id="cursorGlow" aria-hidden="true"></div>
 
   <header class="topbar">
     <div class="brand" id="brandHome" role="button" tabindex="0" aria-label="الصفحة الرئيسية">
@@ -106,6 +107,23 @@
               <svg class="icon menu-action-arrow"><use href="#i-arrow-left" /></svg>
             </button>
           </div>
+
+          <div class="how-steps" aria-label="كيف تعمل المسابقة">
+            <div class="how-step">
+              <span class="how-step-icon"><svg class="icon"><use href="#i-users" /></svg></span>
+              <div><strong>أنشئ غرفة</strong><small>اسم وعدد لاعبين</small></div>
+            </div>
+            <span class="how-arrow"><svg class="icon"><use href="#i-arrow-left" /></svg></span>
+            <div class="how-step">
+              <span class="how-step-icon is-teal"><svg class="icon"><use href="#i-qr" /></svg></span>
+              <div><strong>شارك الرمز</strong><small>أو كود QR</small></div>
+            </div>
+            <span class="how-arrow"><svg class="icon"><use href="#i-arrow-left" /></svg></span>
+            <div class="how-step">
+              <span class="how-step-icon is-heart"><svg class="icon"><use href="#i-trophy" /></svg></span>
+              <div><strong>العب واربح</strong><small>نتائج مباشرة</small></div>
+            </div>
+          </div>
         </div>
 
         <div class="menu-visual reveal delay-1">
@@ -140,6 +158,15 @@
             </div>
           </div>
         </div>
+      </div>
+
+      <div class="fact-ticker reveal delay-2" id="factTicker" aria-live="polite">
+        <span class="fact-ticker-icon"><svg class="icon"><use href="#i-info" /></svg></span>
+        <div class="fact-ticker-body">
+          <small>هل تعلم؟</small>
+          <strong id="factText">العلاج المضاد للفيروسات يحمي المناعة ويمنع انتقال الفيروس للآخرين.</strong>
+        </div>
+        <div class="fact-ticker-dots" id="factDots" aria-hidden="true"></div>
       </div>
 
       <div class="about-section reveal delay-2" aria-labelledby="aboutTitle">
@@ -316,6 +343,12 @@
           <span class="head-icon is-teal"><svg class="icon"><use href="#i-user-plus" /></svg></span>
         </div>
 
+        <div class="join-banner">
+          <img src="assets/about-safe.jpg" alt="" aria-hidden="true" width="900" height="520" />
+          <span></span>
+          <div><svg class="icon"><use href="#i-users" /></svg> توعية تلعبها مع أصدقائك</div>
+        </div>
+
         <div class="form-card">
           <label class="field">
             <span class="field-label">رمز الغرفة</span>
@@ -464,6 +497,10 @@
     <!-- ───────────────────────── REVEAL ───────────────────────── -->
     <section class="screen" id="screen-reveal" aria-labelledby="rTitle">
       <div class="game-shell reveal-shell">
+        <div class="reveal-strip" aria-hidden="true">
+          <img src="assets/about-transmission.jpg" alt="" width="900" height="520" />
+          <span></span>
+        </div>
         <div class="reveal-banner">
           <span class="reveal-icon"><svg class="icon"><use href="#i-check-circle" /></svg></span>
           <div><strong>تم الكشف عن الإجابة</strong><small id="rIndex">السؤال 1 من 7</small></div>

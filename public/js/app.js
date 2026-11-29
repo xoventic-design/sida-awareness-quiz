@@ -756,6 +756,7 @@ function renderFinal() {
     return `
       <div class="podium-card ${podiumClasses[position]}" style="animation-delay:${slot * 140}ms">
         <span class="podium-glow" aria-hidden="true"></span>
+        ${position === 0 ? '<span class="crown-rays" aria-hidden="true"></span>' : ''}
         <div class="podium-medal">${medal}</div>
         ${avatarHtml(player, 'podium-avatar')}
         <div class="podium-rank">المركز ${position + 1}</div>
@@ -1215,10 +1216,58 @@ document.addEventListener('visibilitychange', () => {
 });
 
 /* ------------------------------------------------------------------------- */
+/* Ambient details                                                            */
+/* ------------------------------------------------------------------------- */
+const FACTS = [
+  'العلاج المضاد للفيروسات يحمي المناعة ويمنع انتقال الفيروس للآخرين.',
+  'لا ينتقل الفيروس بالمصافحة أو العناق أو مشاركة الطعام.',
+  'الفحص المبكر يساعد على بدء العلاج في الوقت المناسب.',
+  'الشريط الأحمر رمز عالمي للتضامن مع المصابين.',
+];
+
+function initFactTicker() {
+  const text = $('#factText');
+  const dots = $('#factDots');
+  if (!text || !dots) return;
+  dots.innerHTML = FACTS.map((_, i) => `<span class="${i === 0 ? 'is-active' : ''}"></span>`).join('');
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  let index = 0;
+  setInterval(() => {
+    index = (index + 1) % FACTS.length;
+    text.classList.remove('is-changing');
+    void text.offsetWidth;
+    text.textContent = FACTS[index];
+    text.classList.add('is-changing');
+    $$('#factDots span').forEach((dot, i) => dot.classList.toggle('is-active', i === index));
+  }, 4800);
+}
+
+function initCursorGlow() {
+  const glow = $('#cursorGlow');
+  if (!glow || !window.matchMedia('(pointer: fine)').matches) return;
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  let x = -400, y = -400, tx = -400, ty = -400, running = false;
+  const tick = () => {
+    x += (tx - x) * 0.14;
+    y += (ty - y) * 0.14;
+    glow.style.transform = `translate3d(${x}px, ${y}px, 0)`;
+    if (Math.abs(tx - x) > 1 || Math.abs(ty - y) > 1) requestAnimationFrame(tick);
+    else running = false;
+  };
+  window.addEventListener('pointermove', (event) => {
+    tx = event.clientX;
+    ty = event.clientY;
+    if (!running) { running = true; requestAnimationFrame(tick); }
+  }, { passive: true });
+}
+
+/* ------------------------------------------------------------------------- */
 /* Boot                                                                      */
 /* ------------------------------------------------------------------------- */
 async function boot() {
   renderSoundIcon();
+  initFactTicker();
+  initCursorGlow();
   updateSetupPreview();
   $$('#limitChips .chip').forEach((chip) => chip.classList.toggle('selected', chip.dataset.value === state.limit));
   try {
