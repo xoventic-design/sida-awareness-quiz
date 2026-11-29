@@ -36,6 +36,9 @@ const state = {
   audio: null,
   toastCount: 0,
   streamFailures: 0,
+  streamReady: false,
+  streamWatchdog: null,
+  pollTimer: null,
   verifyingRoom: false,
 };
 
@@ -256,8 +259,10 @@ async function verifyRoomAlive() {
 
 function connectStream() {
   if (!state.code) return;
+  stopPolling();
   if (state.source) state.source.close();
   state.streamFailures = 0;
+  state.streamReady = false;
   const params = new URLSearchParams();
   if (state.hostToken) params.set('hostToken', state.hostToken);
   if (state.playerToken) params.set('playerToken', state.playerToken);
@@ -265,6 +270,8 @@ function connectStream() {
   const source = new EventSource(url);
   state.source = source;
   source.onmessage = (event) => {
+    state.streamReady = true;
+    stopPolling();
     try {
       const payload = JSON.parse(event.data);
       if (payload.type === 'state') onRoom(payload.room);
@@ -273,12 +280,49 @@ function connectStream() {
   source.onerror = () => {
     state.streamFailures += 1;
     setConnection(false, 'جارٍ إعادة الاتصال…');
+    if (state.streamFailures >= 2 && !state.streamReady) fallBackToPolling();
     if (state.streamFailures === 3) verifyRoomAlive();
   };
   source.onopen = () => {
     state.streamFailures = 0;
     setConnection(true, 'متصل بالسيرفر');
   };
+  // Some proxies and CDNs hold the event stream open without forwarding frames.
+  // If nothing arrives shortly after connecting, switch to lightweight polling.
+  clearTimeout(state.streamWatchdog);
+  state.streamWatchdog = setTimeout(() => {
+    if (!state.streamReady) fallBackToPolling();
+  }, 3000);
+}
+
+function stopPolling() {
+  if (state.pollTimer) {
+    clearInterval(state.pollTimer);
+    state.pollTimer = null;
+  }
+}
+
+async function pollRoomOnce() {
+  if (!state.code) { stopPolling(); return; }
+  try {
+    const data = await api(`/api/room/${state.code}`);
+    setConnection(true, 'متصل بالسيرفر');
+    onRoom(data.room);
+  } catch (error) {
+    setConnection(false, 'تعذر الوصول للسيرفر');
+    if (error.status === 404) {
+      toast('انتهت صلاحية الغرفة. أنشئ غرفة جديدة.', 'error');
+      exitToMenu(true);
+    }
+  }
+}
+
+function fallBackToPolling() {
+  clearTimeout(state.streamWatchdog);
+  if (state.source) { state.source.close(); state.source = null; }
+  if (state.pollTimer || !state.code) return;
+  pollRoomOnce();
+  state.pollTimer = setInterval(pollRoomOnce, 1200);
 }
 
 /* ------------------------------------------------------------------------- */
@@ -734,6 +778,8 @@ function exitToMenu(force = false) {
     if (!leave) return false;
   }
   stopTimer();
+  stopPolling();
+  clearTimeout(state.streamWatchdog);
   if (state.source) { state.source.close(); state.source = null; }
   const code = state.code;
   if (code) {

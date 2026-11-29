@@ -537,18 +537,26 @@ class Handler(BaseHTTPRequestHandler):
         self.send_header("Content-Type", "text/event-stream; charset=utf-8")
         self.send_header("Cache-Control", "no-cache, no-transform")
         self.send_header("Connection", "keep-alive")
+        # Chunked encoding lets reverse proxies and CDNs forward each frame at once
+        # instead of buffering the whole (never-ending) response.
+        self.send_header("Transfer-Encoding", "chunked")
         self.send_header("X-Accel-Buffering", "no")
         self.send_header("X-Content-Type-Options", "nosniff")
         self.end_headers()
+
+        def write_chunk(data: bytes) -> None:
+            if data:
+                self.wfile.write(b"%X\r\n%s\r\n" % (len(data), data))
+
         try:
-            self.wfile.write(f"retry: 1500\n\n{initial}".encode("utf-8"))
+            write_chunk(f"retry: 1500\n\n{initial}".encode("utf-8"))
             self.wfile.flush()
             while True:
                 try:
                     event = q.get(timeout=12)
-                    self.wfile.write(event.encode("utf-8"))
+                    write_chunk(event.encode("utf-8"))
                 except queue.Empty:
-                    self.wfile.write(b": ping\n\n")
+                    write_chunk(b": ping\n\n")
                 self.wfile.flush()
         except (BrokenPipeError, ConnectionResetError, OSError):
             pass

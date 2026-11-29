@@ -22,6 +22,19 @@ python server.py
 
 عند التشغيل يطبع السيرفر عنوان الشبكة المحلية، مثل `http://192.168.1.12:3000`. افتح هذا العنوان من الهاتف إذا كان على نفس شبكة Wi‑Fi. إن لم يعمل، اسمح لـ Python بالمرور عبر جدار حماية Windows.
 
+## مشاركة اللعبة عبر رابط عام
+
+لتشغيل اللعبة على الإنترنت بسرعة من نفس الجهاز:
+
+```bat
+start.bat
+cloudflared tunnel --url http://127.0.0.1:3000
+```
+
+سيطبع `cloudflared` رابطًا مثل `https://xxx.trycloudflare.com`. افتح هذا الرابط على الحاسوب المضيف، وسيُولَّد كود QR بنفس الرابط تلقائيًا. الرابط يتغيّر عند كل تشغيل، ويعمل فقط ما دام الحاسوب والسيرفر يعملان. للرابط الدائم استخدم Render كما هو موضّح أدناه.
+
+التحديثات الحية تعمل عبر Server-Sent Events، وإذا كان الوسيط أو الشبكة يحجب البث (بعض الشبكات المؤسسية) يتحوّل المتصفح تلقائيًا إلى تحديث دوري كل ١.٢ ثانية دون أن يتوقف اللعب.
+
 ## طريقة اللعب
 
 1. اختر **استضافة غرفة**، ثم اكتب اسم الغرفة وعدد اللاعبين ومدة السؤال.
@@ -38,15 +51,14 @@ GitHub Pages لا يشغّل Python ولا يدعم Server-Sent Events، لذل�
 
 ### 1. رفع الكود إلى GitHub
 
-أنشئ مستودعًا جديدًا فارغًا على GitHub، ثم من مجلد المشروع:
+المستودع الحالي: <https://github.com/xoventic-design/sida-awareness-quiz>
+
+لتحديثه بعد أي تعديل:
 
 ```bat
-git init
 git add .
-git commit -m "Initial commit"
-git branch -M main
-git remote add origin https://github.com/USERNAME/REPO.git
-git push -u origin main
+git commit -m "Update"
+git push
 ```
 
 ### 2. النشر على Render
@@ -97,6 +109,7 @@ sida-quiz-ps5/
 ├── tests/                     # اختبارات API وSSE
 ├── render.yaml                # نشر بنقرة على Render
 ├── Procfile
+├── share-public.bat           # رابط عام سريع عبر cloudflared
 └── start.bat
 ```
 
