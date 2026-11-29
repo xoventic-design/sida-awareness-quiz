@@ -30,6 +30,7 @@ const state = {
   selectedAnswer: null,
   renderedQuestion: -1,
   renderedScreen: '',
+  lobbySignature: '',
   clockOffset: 0,
   timerId: null,
   expired: false,
@@ -173,13 +174,14 @@ async function copyText(text, label = 'تم النسخ') {
 }
 
 function showScreen(name) {
+  const changed = state.renderedScreen !== name;
   $$('.screen').forEach((screen) => screen.classList.remove('active'));
   const target = $(`#screen-${name}`);
   if (!target) return;
   target.classList.add('active');
   state.renderedScreen = name;
   $('#exitBtn').hidden = name === 'menu';
-  window.scrollTo({ top: 0, behavior: 'auto' });
+  if (changed) window.scrollTo({ top: 0, behavior: 'auto' });
 }
 
 function updateRoomPill() {
@@ -412,11 +414,19 @@ function renderQr() {
 function renderLobby() {
   const room = state.room;
   if (!room) return;
+  const players = room.players;
+  const signature = JSON.stringify([
+    room.code, room.name, room.maxPlayers, room.hostPlayerId || '',
+    state.role, Boolean(state.playerToken), preferredBaseUrl(),
+    players.map((player) => [player.id, player.name]),
+  ]);
+  if (signature === state.lobbySignature) return;
+  state.lobbySignature = signature;
+
   $('#lobbyRoomName').textContent = room.name;
   $('#lobbyCode').textContent = room.code;
   updateRoomPill();
 
-  const players = room.players;
   const list = $('#playerList');
   if (!players.length) {
     list.innerHTML = '<div class="player-empty">لا يوجد لاعبون بعد. شارك رمز الغرفة أو كود QR للبدء.</div>';
@@ -828,6 +838,7 @@ function exitToMenu(force = false) {
     store.remove(`sida:pid:${code}`);
   }
   state.role = null;
+  state.lobbySignature = '';
   state.room = null;
   state.code = null;
   state.hostToken = null;
