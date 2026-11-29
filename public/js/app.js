@@ -25,6 +25,7 @@ const state = {
   shareUrl: store.get('sida:shareUrl') || '',
   sound: store.get('sida:sound') !== 'off',
   limit: 'unlimited',
+  hostPlays: false,
   timeValues: Array(QUESTION_COUNT).fill(20),
   selectedAnswer: null,
   renderedQuestion: -1,
@@ -185,7 +186,7 @@ function updateRoomPill() {
   const pill = $('#roomPill');
   if (state.code && state.room) {
     pill.hidden = false;
-    pill.textContent = `غرفة ${state.code}`;
+    pill.innerHTML = `<span class="room-pill-label">غرفة</span><strong>${state.code}</strong>`;
   } else {
     pill.hidden = true;
   }
@@ -326,27 +327,6 @@ function fallBackToPolling() {
 }
 
 /* ------------------------------------------------------------------------- */
-/* Layered question-card showcase                                            */
-/* ------------------------------------------------------------------------- */
-function renderQuestionCards() {
-  const grid = $('#questionCards');
-  if (!grid) return;
-  grid.innerHTML = QUESTIONS.map((question, index) => `
-    <div class="showcase-card-wrap" style="animation-delay:${index * 70}ms">
-      <span class="stack-layer two"></span>
-      <span class="stack-layer one"></span>
-      <article class="showcase-card">
-        <div class="showcase-card-top">
-          <span class="showcase-num">${String(index + 1).padStart(2, '0')}</span>
-          <span class="showcase-tag">${escapeHtml(question.short)}</span>
-        </div>
-        <h3>${escapeHtml(question.title)}</h3>
-      </article>
-    </div>
-  `).join('');
-}
-
-/* ------------------------------------------------------------------------- */
 /* Screen: create                                                            */
 /* ------------------------------------------------------------------------- */
 function buildTimeSteppers() {
@@ -445,20 +425,24 @@ function renderLobby() {
       <div class="player-row" style="animation-delay:${index * 60}ms">
         ${avatarHtml(player)}
         <span class="player-name">${escapeHtml(player.name)}</span>
-        <span class="player-tag">جاهز</span>
+        ${room.hostPlayerId === player.id ? '<span class="player-tag is-host">المضيف</span>' : '<span class="player-tag">جاهز</span>'}
       </div>
     `).join('');
   }
-  $('#playerCount').textContent = `${players.length} / ${room.maxPlayers ?? '∞'}`;
+  $('#playerCount').textContent = `${players.length} من ${room.maxPlayers ?? '∞'}`;
 
   const isHost = state.role === 'host';
   $('#lobbyControls').hidden = !isHost;
   $('#spectatorNote').hidden = isHost;
   const startBtn = $('#startBtn');
   startBtn.disabled = players.length < 1;
-  $('#startNote').textContent = players.length < 1
-    ? 'لا يمكن البدء حتى ينضم لاعب واحد على الأقل.'
-    : `جاهز للبدء — ${players.length} لاعب في الغرفة.`;
+  if (players.length < 1) {
+    $('#startNote').textContent = 'لا يمكن البدء حتى ينضم لاعب واحد على الأقل.';
+  } else if (state.role === 'host' && state.playerToken) {
+    $('#startNote').textContent = `جاهز للبدء — ${players.length} لاعب، وأنت تلعب معهم.`;
+  } else {
+    $('#startNote').textContent = `جاهز للبدء — ${players.length} لاعب في الغرفة.`;
+  }
 
   const input = $('#shareUrlInput');
   if (document.activeElement !== input) input.value = preferredBaseUrl();
@@ -502,14 +486,22 @@ function startTimer() {
   if (deadline > Date.now() + state.clockOffset) state.timerId = setInterval(tick, 100);
 }
 
+function answerStoreKey(index) {
+  return `sida:answer:${state.code}:${state.playerId || 'guest'}:${index}`;
+}
+
 function myPlayer() {
-  if (!state.room || !state.playerId) return null;
-  return state.room.players.find((player) => player.id === state.playerId) || null;
+  if (!state.room) return null;
+  const id = state.playerId || (state.role === 'host' ? state.room.hostPlayerId : null);
+  if (!id) return null;
+  return state.room.players.find((player) => player.id === id) || null;
 }
 
 function renderDeckRail(index) {
   const rail = $('#deckRail');
   if (!rail) return;
+  const note = $('#deckPathNote');
+  if (note) note.textContent = `السؤال ${index + 1} من ${QUESTIONS.length}`;
   rail.innerHTML = QUESTIONS.map((question, i) => {
     const status = i < index ? 'is-done' : (i === index ? 'is-current' : '');
     const mark = i < index ? icon('check') : String(i + 1).padStart(2, '0');
@@ -537,24 +529,33 @@ function renderQuestion() {
   $('#qTotal').textContent = String(QUESTION_COUNT);
   $('#qRoomName').textContent = room.name;
   $('#qNumber').textContent = String(index + 1).padStart(2, '0');
+  $('#qWatermark').textContent = String(index + 1).padStart(2, '0');
   $('#qBadge').textContent = 'سؤال توعوي';
   $('#qTitle').textContent = question.title;
   $('#qNote').textContent = question.note;
   renderDeckRail(index);
+  const progress = $('#qProgress');
+  if (progress) progress.style.width = `${((index + 1) / QUESTION_COUNT) * 100}%`;
 
   const fresh = state.renderedQuestion !== index;
   if (fresh) {
     state.renderedQuestion = index;
     state.expired = false;
-    const stored = store.get(`sida:answer:${state.code}:${index}`);
+    const stored = store.get(answerStoreKey(index));
     state.selectedAnswer = stored && ['A', 'B', 'C', 'D'].includes(stored) ? stored : null;
     $('#optionsGrid').innerHTML = question.options.map((option, optionIndex) => `
-      <button type="button" class="option" data-key="${option.key}">
+      <button type="button" class="option" data-key="${option.key}" style="animation-delay:${optionIndex * 60}ms">
         <span class="option-letter">${OPTION_LETTERS[optionIndex]}</span>
         <span class="option-text">${escapeHtml(option.text)}</span>
         <span class="option-check">${icon('check')}</span>
       </button>
     `).join('');
+    const card = $('.question-deck .question-card');
+    if (card) {
+      card.style.animation = 'none';
+      void card.offsetWidth;
+      card.style.animation = '';
+    }
   }
 
   const deadlineMs = Number(room.deadline) * 1000;
@@ -562,9 +563,10 @@ function renderQuestion() {
   state.expired = expired;
 
   const isHost = state.role === 'host';
+  const plays = Boolean(state.playerToken) || (isHost && Boolean(room.hostPlayerId) && room.hostPlayerId === state.playerId);
   const me = myPlayer();
   const answered = Boolean(me?.answered) || Boolean(state.selectedAnswer);
-  const locked = isHost || answered || state.expired;
+  const locked = (isHost && !plays) || answered || state.expired;
 
   $$('#optionsGrid .option').forEach((option) => {
     option.disabled = locked;
@@ -572,15 +574,18 @@ function renderQuestion() {
   });
 
   const status = $('#answerStatus');
-  if (isHost) {
-    status.className = 'answer-status';
-    status.innerHTML = `${icon('users')} اللاعبون يختارون إجاباتهم الآن…`;
-  } else if (answered) {
+  if (answered) {
     status.className = 'answer-status success';
-    status.innerHTML = `${icon('check-circle')} تم تسجيل إجابتك${state.selectedAnswer ? ` (${state.selectedAnswer})` : ''}. انتظر المضيف.`;
+    status.innerHTML = `${icon('check-circle')} تم تسجيل إجابتك${state.selectedAnswer ? ` (${state.selectedAnswer})` : ''}. ${isHost ? 'يمكنك كشف النتيجة الآن.' : 'انتظر المضيف.'}`;
   } else if (state.expired) {
     status.className = 'answer-status';
     status.innerHTML = `${icon('clock')} انتهى وقت السؤال.`;
+  } else if (isHost && !plays) {
+    status.className = 'answer-status';
+    status.innerHTML = `${icon('users')} اللاعبون يختارون إجاباتهم الآن…`;
+  } else if (isHost && plays) {
+    status.className = 'answer-status';
+    status.innerHTML = `${icon('info')} اختر إجابتك، ثم اكشف النتيجة عندما يجهز الجميع.`;
   } else {
     status.className = 'answer-status';
     status.innerHTML = `${icon('info')} اختر إجابة واحدة فقط.`;
@@ -588,7 +593,7 @@ function renderQuestion() {
 
   const totalPlayers = room.players.length;
   const answeredCount = room.players.filter((player) => player.answered).length;
-  $('#answeredCount').textContent = `${answeredCount} / ${totalPlayers}`;
+  $('#answeredCount').textContent = `${answeredCount} من ${totalPlayers}`;
   $('#answeredMeter').style.width = totalPlayers ? `${(answeredCount / totalPlayers) * 100}%` : '0%';
   $('#hostGameControls').hidden = !isHost;
   $('#revealBtn').disabled = !(answeredCount >= totalPlayers && totalPlayers > 0) && !state.expired;
@@ -597,22 +602,29 @@ function renderQuestion() {
 }
 
 async function submitAnswer(key) {
-  if (state.selectedAnswer || state.expired || state.role !== 'player') return;
+  if (state.selectedAnswer || state.expired) return;
+  const asHost = state.role === 'host' && state.room?.hostPlayerId === state.playerId;
+  if (!state.playerToken && !asHost) return;
   state.selectedAnswer = key;
-  store.set(`sida:answer:${state.code}:${state.room.questionIndex}`, key);
+  store.set(answerStoreKey(state.room.questionIndex), key);
   beep(740, 0.07);
   $$('#optionsGrid .option').forEach((option) => { option.disabled = true; });
   const status = $('#answerStatus');
   status.className = 'answer-status success';
-  status.innerHTML = `${icon('check-circle')} تم إرسال إجابتك (${key}). انتظر المضيف.`;
+  status.innerHTML = `${icon('check-circle')} تم إرسال إجابتك (${key}). ${state.role === 'host' ? 'يمكنك كشف النتيجة الآن.' : 'انتظر المضيف.'}`;
   try {
     await api(`/api/room/${state.code}/answer`, {
       method: 'POST',
-      body: { token: state.playerToken, questionIndex: state.room.questionIndex, answer: key },
+      body: {
+        token: state.playerToken || '',
+        hostToken: asHost ? state.hostToken : '',
+        questionIndex: state.room.questionIndex,
+        answer: key,
+      },
     });
   } catch (error) {
     state.selectedAnswer = null;
-    store.remove(`sida:answer:${state.code}:${state.room.questionIndex}`);
+    store.remove(answerStoreKey(state.room.questionIndex));
     if (sessionLost(error)) return;
     toast(error.message, 'error');
     const deadlineMs = Number(state.room.deadline) * 1000;
@@ -635,7 +647,7 @@ function renderReveal() {
   const question = QUESTIONS[index];
   const correctKeys = room.correctKeys || [];
   const me = myPlayer();
-  const myChoice = me?.choice || store.get(`sida:answer:${state.code}:${index}`);
+  const myChoice = me?.choice || store.get(answerStoreKey(index));
 
   $('#rIndex').textContent = `السؤال ${index + 1} من ${QUESTION_COUNT}`;
   $('#rTitle').textContent = question.title;
@@ -660,10 +672,11 @@ function renderReveal() {
   $('#revealScoreCount').textContent = `${sorted.length} لاعب`;
   $('#scoreBoard').innerHTML = sorted.map((player, i) => {
     const gained = player.correct ? '+1' : '+0';
+    const hostChip = room.hostPlayerId === player.id ? ' <span class="host-chip">مضيف</span>' : '';
     return `
       <div class="score-row" style="animation-delay:${i * 55}ms">
         ${avatarHtml(player)}
-        <span class="player-name">${escapeHtml(player.name)}</span>
+        <span class="player-name">${escapeHtml(player.name)}${hostChip}</span>
         <span class="choice-mini">${player.choice ? `(${player.choice})` : '(—)'}</span>
         <span class="plus ${player.correct ? 'gained' : ''}">${gained}</span>
         <span class="total">${player.score}</span>
@@ -673,6 +686,7 @@ function renderReveal() {
   const isHost = state.role === 'host';
   $('#hostNext').hidden = !isHost;
   $('#revealSpectator').hidden = isHost;
+  $('#nextBtn').disabled = false;
   $('#nextBtn').innerHTML = index === QUESTION_COUNT - 1
     ? `<span>عرض النتائج النهائية</span>${icon('trophy')}`
     : `<span>السؤال التالي</span>${icon('arrow-left')}`;
@@ -699,28 +713,45 @@ function renderFinal() {
   const top = sorted.slice(0, 3);
   const order = [1, 0, 2].filter((i) => i < top.length);
   const podiumClasses = ['first', 'second', 'third'];
+  const totalCorrect = sorted.reduce((sum, player) => sum + player.score, 0);
+  const accuracy = sorted.length ? Math.round((totalCorrect / (sorted.length * QUESTION_COUNT)) * 100) : 0;
 
-  $('#podium').innerHTML = order.map((position) => {
+  $('#finalStats').innerHTML = [
+    { value: sorted.length, label: 'لاعب' },
+    { value: QUESTION_COUNT, label: 'أسئلة' },
+    { value: `${top[0]?.score ?? 0} من ${QUESTION_COUNT}`, label: 'أعلى نتيجة' },
+    { value: `${accuracy}%`, label: 'دقة الإجابات' },
+  ].map((item) => `
+    <div class="final-stat">
+      <strong>${item.value}</strong>
+      <span>${item.label}</span>
+    </div>`).join('');
+
+  $('#podium').innerHTML = order.map((position, slot) => {
     const player = top[position];
     const medal = [icon('trophy'), icon('medal'), icon('award')][position];
+    const isHostPlayer = room.hostPlayerId === player.id;
     return `
-      <div class="podium-card ${podiumClasses[position]}">
+      <div class="podium-card ${podiumClasses[position]}" style="animation-delay:${slot * 140}ms">
+        <span class="podium-glow" aria-hidden="true"></span>
         <div class="podium-medal">${medal}</div>
         ${avatarHtml(player, 'podium-avatar')}
         <div class="podium-rank">المركز ${position + 1}</div>
-        <div class="podium-name">${escapeHtml(player.name)}</div>
+        <div class="podium-name">${escapeHtml(player.name)}${isHostPlayer ? ' <span class="host-chip">مضيف</span>' : ''}</div>
         <div class="podium-title">${TITLES[position]}</div>
+        <div class="podium-bar"><span style="width:${(player.score / QUESTION_COUNT) * 100}%"></span></div>
         <div class="podium-score">${player.score}<small> من ${QUESTION_COUNT}</small></div>
       </div>`;
-  }).join('');
+  }).join('') || '<div class="player-empty">لم يشارك أي لاعب في هذه الغرفة.</div>';
 
   const rest = sorted.slice(3);
   $('#restList').innerHTML = rest.length
     ? rest.map((player, i) => `
-        <div class="rest-row" style="animation-delay:${i * 50}ms">
+        <div class="rest-row" style="animation-delay:${i * 60}ms">
           <span class="rank">#${i + 4}</span>
           ${avatarHtml(player)}
           <span class="name">${escapeHtml(player.name)}</span>
+          <span class="rest-bar"><span style="width:${(player.score / QUESTION_COUNT) * 100}%"></span></span>
           <span class="pts">${player.score} نقطة</span>
         </div>`).join('')
     : '<div class="player-empty">لا يوجد لاعبون إضافيون — الجميع على المنصة.</div>';
@@ -728,6 +759,15 @@ function renderFinal() {
   $('#newRoomBtn').hidden = state.role !== 'host';
   confetti(70);
   chord();
+  window.scrollTo({ top: 0, behavior: 'auto' });
+}
+
+function resultText() {
+  const room = state.room;
+  if (!room) return '';
+  const sorted = [...room.players].sort((a, b) => b.score - a.score || a.joinedAt - b.joinedAt);
+  const lines = sorted.map((player, i) => `${i + 1}. ${player.name} — ${player.score} من ${QUESTION_COUNT}`);
+  return [`نتائج ${room.name}`, ...lines].join('\n');
 }
 
 /* ------------------------------------------------------------------------- */
@@ -765,7 +805,7 @@ function storeSession(code) {
   state.code = code;
   store.set('sida:lastCode', code);
   if (state.role === 'host') store.set(`sida:host:${code}`, state.hostToken);
-  if (state.role === 'player') {
+  if (state.role === 'player' && state.playerToken) {
     store.set(`sida:player:${code}`, state.playerToken);
     store.set(`sida:pid:${code}`, state.playerId);
   }
@@ -818,11 +858,16 @@ async function restoreSession() {
   };
   try {
     const data = await api(`/api/room/${code}`);
+    const playerId = store.get(`sida:pid:${code}`);
     if (hostToken) {
       state.role = 'host';
       state.hostToken = hostToken;
+      if (data.room.hostPlayerId) state.playerId = data.room.hostPlayerId;
+      if (playerToken && playerId && playerId === data.room.hostPlayerId && data.room.players.some((p) => p.id === playerId)) {
+        state.playerToken = playerToken;
+        state.playerId = playerId;
+      }
     } else {
-      const playerId = store.get(`sida:pid:${code}`);
       const player = data.room.players.find((p) => p.id === playerId);
       if (!player) {
         const failure = new Error('انتهت جلستك في هذه الغرفة.');
@@ -888,18 +933,38 @@ $('#timePresets').addEventListener('click', (event) => {
   beep(600, 0.05);
 });
 
+$('#hostMode').addEventListener('click', (event) => {
+  const card = event.target.closest('.mode-card');
+  if (!card) return;
+  state.hostPlays = card.dataset.hostPlays === 'yes';
+  $$('#hostMode .mode-card').forEach((node) => node.classList.toggle('selected', node === card));
+  $('#hostNameField').hidden = !state.hostPlays;
+  if (state.hostPlays) $('#hostName').focus();
+  beep(560, 0.05);
+});
+
 $('#createBtn').addEventListener('click', async () => {
   const name = $('#roomName').value.trim();
   if (name.length < 2) { toast('اكتب اسم الغرفة أولًا.', 'error'); $('#roomName').focus(); return; }
+  const hostName = state.hostPlays ? ($('#hostName').value.trim() || 'المضيف') : '';
+  if (state.hostPlays && hostName.length < 2) { toast('اكتب اسمك كلاعب.', 'error'); $('#hostName').focus(); return; }
   const button = $('#createBtn');
   button.disabled = true;
   try {
     const data = await api('/api/room', {
       method: 'POST',
-      body: { name, maxPlayers: state.limit, questionSeconds: state.timeValues },
+      body: {
+        name,
+        maxPlayers: state.limit,
+        questionSeconds: state.timeValues,
+        hostPlays: state.hostPlays,
+        hostName,
+      },
     });
     state.role = 'host';
     state.hostToken = data.hostToken;
+    state.playerToken = data.token || null;
+    state.playerId = data.playerId || null;
     state.renderedQuestion = -1;
     storeSession(data.code);
     onRoom(data.room);
@@ -1088,6 +1153,19 @@ $('#shareUrlInput').addEventListener('change', (event) => {
 
 $('#finalHomeBtn').addEventListener('click', () => exitToMenu());
 $('#newRoomBtn').addEventListener('click', () => { if (exitToMenu()) showScreen('create'); });
+$('#copyResultBtn').addEventListener('click', () => copyText(resultText(), 'تم نسخ النتيجة'));
+
+/* Answer with the 1–4 keys, like a quiz buzzer. */
+document.addEventListener('keydown', (event) => {
+  if (state.renderedScreen !== 'question' || !state.playerToken) return;
+  const index = ['1', '2', '3', '4'].indexOf(event.key);
+  if (index === -1) return;
+  const option = $$('#optionsGrid .option')[index];
+  if (option && !option.disabled) {
+    event.preventDefault();
+    submitAnswer(option.dataset.key);
+  }
+});
 
 /* Keyboard: Escape returns to the menu, Space reveals when host is allowed. */
 document.addEventListener('keydown', (event) => {
@@ -1116,7 +1194,6 @@ document.addEventListener('visibilitychange', () => {
 /* ------------------------------------------------------------------------- */
 async function boot() {
   renderSoundIcon();
-  renderQuestionCards();
   buildTimeSteppers();
   $$('#limitChips .chip').forEach((chip) => chip.classList.toggle('selected', chip.dataset.value === state.limit));
   try {

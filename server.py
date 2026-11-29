@@ -173,6 +173,8 @@ def snapshot(room: dict) -> dict:
         "players": players,
         "serverNow": now,
     }
+    if room.get("hostPlayerId"):
+        state["hostPlayerId"] = room["hostPlayerId"]
     if revealed:
         state["correctKeys"] = sorted(CORRECT_KEYS[room["questionIndex"]])
         state["history"] = room.get("history", [])
@@ -260,6 +262,8 @@ def handle_action(action: str, code: str, body: dict, query: dict) -> tuple[int,
         if room["questionIndex"] != int(body.get("questionIndex", -1)):
             return error("السؤال لم يعد متاحًا.", 409)
         player = next((p for p in room["players"] if secrets.compare_digest(player_token, p["token"])), None)
+        if not player and is_host and room.get("hostPlayerId"):
+            player = next((p for p in room["players"] if p["id"] == room["hostPlayerId"]), None)
         if not player:
             return error("جلسة اللاعب غير صالحة، أعد الانضمام.", 403)
         answer = str(body.get("answer", "")).strip().upper()
@@ -507,14 +511,24 @@ class Handler(BaseHTTPRequestHandler):
                     "players": [],
                     "history": [],
                 }
+                host_player = None
+                if body.get("hostPlays"):
+                    host_name = clean_text(body.get("hostName"), 24) or "المضيف"
+                    host_player = make_player(host_name)
+                    room["players"].append(host_player)
+                    room["hostPlayerId"] = host_player["id"]
                 ROOMS[code] = room
                 save_rooms()
-                self._send(200, {
+                payload = {
                     "ok": True,
                     "code": code,
                     "hostToken": room["hostToken"],
                     "room": snapshot(room),
-                })
+                }
+                if host_player:
+                    payload["playerId"] = host_player["id"]
+                    payload["token"] = host_player["token"]
+                self._send(200, payload)
                 return
 
             match = re.fullmatch(r"/api/room/([A-Z0-9]{6})/([a-z]+)", path)

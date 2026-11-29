@@ -100,6 +100,35 @@ def main():
     status, late_join = call(f"/api/room/{code}/join", "POST", {"name": "متأخر"})
     check("cannot join finished game", status == 409)
 
+    # Host-as-player mode
+    status, host_room = call("/api/room", "POST", {
+        "name": "غرفة المضيف اللاعب",
+        "maxPlayers": "4",
+        "questionSeconds": [20] * 7,
+        "hostPlays": True,
+        "hostName": "المضيف اللاعب",
+    })
+    check("host-player room created", status == 200 and host_room["ok"])
+    host_code = host_room["code"]
+    check("host player token returned", bool(host_room.get("token")) and bool(host_room.get("playerId")))
+    check("host player listed", host_room["room"]["players"][0]["name"] == "المضيف اللاعب")
+    check("host player id exposed", host_room["room"]["hostPlayerId"] == host_room["playerId"])
+
+    status, started = call(f"/api/room/{host_code}/start", "POST", {"hostToken": host_room["hostToken"]})
+    check("host-player game started", status == 200 and started["room"]["status"] == "playing")
+
+    status, answered = call(f"/api/room/{host_code}/answer", "POST", {
+        "hostToken": host_room["hostToken"],
+        "questionIndex": 0,
+        "answer": "C",
+    })
+    check("host answers with host token", status == 200)
+    check("host answer recorded", answered["room"]["players"][0]["answered"] is True)
+
+    status, revealed = call(f"/api/room/{host_code}/reveal", "POST", {"hostToken": host_room["hostToken"]})
+    check("host-player reveal works", status == 200 and revealed["room"]["status"] == "revealed")
+    check("host player scored", revealed["room"]["players"][0]["score"] == 1)
+
     print("\nAll smoke tests passed.")
 
 
