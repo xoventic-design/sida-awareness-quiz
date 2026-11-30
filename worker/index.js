@@ -112,6 +112,7 @@ async function createRoom(request, env, url) {
   const hostToken = randomToken(24);
   const hostPlays = Boolean(body.hostPlays);
   const hostName = cleanText(body.hostName, 24) || 'المضيف';
+  const lang = body.lang === 'fr' ? 'fr' : 'ar';
 
   for (let attempt = 0; attempt < 12; attempt += 1) {
     const code = randomCode();
@@ -119,7 +120,7 @@ async function createRoom(request, env, url) {
     const response = await stub.fetch('https://room.internal/create', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ code, name, limit, hostToken, hostPlays, hostName }),
+      body: JSON.stringify({ code, name, limit, hostToken, hostPlays, hostName, lang }),
     });
     if (response.status === 409) continue; // code already used, try another
     return response;
@@ -287,12 +288,13 @@ export class Room {
 /* ------------------------------------------------------------------------- */
 /* Room helpers                                                              */
 /* ------------------------------------------------------------------------- */
-function buildRoom({ code, name, limit, hostToken, hostPlays, hostName, now }) {
+function buildRoom({ code, name, limit, hostToken, hostPlays, hostName, lang, now }) {
   const room = {
     code,
     name: cleanText(name, 60),
     hostToken,
     maxPlayers: limit,
+    lang: lang === 'fr' ? 'fr' : 'ar',
     durationSeconds: QUIZ_SECONDS,
     status: 'lobby',
     deadline: null,
@@ -399,6 +401,7 @@ function snapshot(room, now) {
     name: room.name,
     status: room.status,
     maxPlayers: room.maxPlayers,
+    lang: room.lang === 'fr' ? 'fr' : 'ar',
     durationSeconds: Math.trunc(room.durationSeconds || QUIZ_SECONDS),
     questionCount: QUESTION_COUNT,
     deadline: room.deadline,

@@ -51,7 +51,10 @@ const state = {
 
 const OPTION_LETTERS = ['A', 'B', 'C', 'D'];
 const AVATAR_COLORS = ['#b4232a', '#1f6f64', '#a8720c', '#8e5a9e', '#c25a4a', '#2f7d8a', '#9c6b3f', '#6b7f3a'];
-const TITLES = ['بطل التوعية الصحية', 'سفير الوقاية', 'نجم التثقيف الصحي'];
+const TITLES = {
+  ar: ['بطل التوعية الصحية', 'سفير الوقاية', 'نجم التثقيف الصحي'],
+  fr: ['Champion de la prévention', 'Ambassadeur de la prévention', 'Étoile de la sensibilisation'],
+};
 
 /* ------------------------------------------------------------------------- */
 /* Home language (Arabic / French)                                           */
@@ -82,6 +85,8 @@ const LANG_FR = {
   visualFact2: 'Résultats instantanés',
   visualFact3: 'Multijoueur',
   factTitle: 'Le saviez-vous ?',
+  heroBadgeCount: '7 questions',
+  heroBadgeTime: '5 minutes pour tous',
   aboutEyebrow: 'L’essentiel',
   aboutTitle: 'Qu’est-ce que le VIH (SIDA) ?',
   aboutLead: 'Le VIH attaque les cellules immunitaires du corps. Sans traitement, il peut évoluer vers le SIDA ; avec un traitement régulier, une personne séropositive vit normalement.',
@@ -108,6 +113,73 @@ const LANG_FR = {
   fact2: 'Le virus ne se transmet pas par une poignée de main, un câlin ou le partage de nourriture.',
   fact3: 'Un dépistage précoce permet de commencer le traitement au bon moment.',
   fact4: 'Le ruban rouge est le symbole international de solidarité avec les personnes séropositives.',
+  heroAlt: 'Personne tenant une pancarte de sensibilisation au ruban rouge',
+  about1Alt: 'Échantillons de sang pour un test du VIH',
+  about2Alt: 'Amis qui se serrent la main et se font un câlin',
+  about3Alt: 'Comprimés d’antirétroviraux',
+  about4Alt: 'Personne portant le ruban rouge en soutien',
+  back: 'Retour',
+  backToMenu: 'Retour au menu',
+  createEyebrow: 'Configuration',
+  createTitle: 'Préparez votre salle',
+  createLead: 'Choisissez le nom de la salle, votre rôle, le nombre de joueurs et la durée.',
+  roomNameLabel: 'Nom de la salle',
+  roomNamePlaceholder: 'Ex. : Équipe prévention 1',
+  hostRoleLabel: 'Rôle de l’hôte',
+  hostOnly: 'Hôte uniquement',
+  hostOnlySub: 'Gère les questions et les résultats',
+  hostPlays: 'Hôte et joueur',
+  hostPlaysSub: 'Vous jouez et concourez avec les autres',
+  hostNameLabel: 'Votre nom de joueur',
+  hostNamePlaceholder: 'Hôte',
+  playerCountLabel: 'Nombre de joueurs',
+  unlimited: 'Illimité ∞',
+  durationLabel: 'Durée du quiz',
+  durationNote: 'Un seul temps pour les 7 questions',
+  durationValue: '5 minutes pour répondre à toutes les questions',
+  setupPreviewTitle: 'Aperçu de votre configuration',
+  setupRoleLabel: 'Votre rôle',
+  setupPlayersLabel: 'Joueurs',
+  setupTimeLabel: 'Durée du quiz',
+  createAction: 'Créer la salle',
+  joinEyebrow: 'Rejoindre une salle',
+  joinTitle: 'Rejoignez la salle',
+  joinLead: 'Saisissez le code partagé par l’hôte.',
+  joinBanner: 'La prévention, à jouer entre amis',
+  roomCodeLabel: 'Code de la salle',
+  joinNameLabel: 'Votre nom dans le quiz',
+  joinNamePlaceholder: 'Votre nom',
+  joinActionBtn: 'Entrer dans la salle',
+  joinHint: 'Si vous ouvrez le lien depuis votre téléphone, le code se remplit automatiquement.',
+  lobbyEyebrow: 'Salle d’attente',
+  liveTag: 'En direct',
+  lobbyTitle: 'En attente des joueurs',
+  lobbyBannerKicker: 'La prévention commence ici',
+  lobbyBannerTitle: 'Partagez le code et commencez ensemble',
+  qrScan: 'Scannez pour rejoindre',
+  qrScanSub: 'Ouvre le lien avec le code de la salle',
+  qrLoading: 'Génération du code…',
+  copyCodeAria: 'Copier le code de la salle',
+  copyInviteLink: 'Copier le lien d’invitation',
+  downloadQr: 'Télécharger le QR',
+  shareLinkLabel: 'Lien de partage',
+  playersLabel: 'Joueurs',
+  startAction: 'Lancer le quiz',
+  spectatorNote: 'Vous êtes dans la salle. Attendez que l’hôte lance le quiz…',
+  timerAria: 'Temps restant du quiz',
+  timeRemaining: 'Temps restant',
+  hostProgressTitle: 'Suivi des joueurs',
+  hostProgressSub: 'Mise à jour automatique',
+  submitAnswers: 'Envoyer les réponses',
+  finalEyebrow: 'Quiz terminé',
+  finalEyebrowB: 'Résultats finaux',
+  finalTitle: 'Champions de la prévention',
+  reviewTitle: 'Correction des réponses',
+  reviewSub: 'La bonne réponse à chaque question',
+  restTitle: 'Les autres joueurs',
+  restSub: '4e place et suivantes',
+  copyResult: 'Copier le résultat',
+  newRoom: 'Nouvelle salle',
 };
 
 const LANG_TITLES = {
@@ -120,13 +192,229 @@ const LANG_DESCRIPTIONS = {
   fr: 'Quiz de sensibilisation en direct sur le VIH : créez une salle, partagez un QR code et répondez à sept questions.',
 };
 
+/* Dynamic interface strings (JS-rendered text, toasts, status lines). */
+const UI = {
+  ar: {
+    copyDefault: 'تم النسخ',
+    copyFailed: 'تعذر النسخ تلقائيًا. انسخ الرابط يدويًا.',
+    sessionExpired: 'انتهت صلاحية جلستك. أعد الدخول من جديد.',
+    roomGone: 'لم تعد الغرفة موجودة. أنشئ غرفة جديدة.',
+    roomExpired: 'انتهت صلاحية الغرفة. أنشئ غرفة جديدة.',
+    netTimeout: 'انتهت مهلة الاتصال. تحقق من الشبكة.',
+    netFail: 'تعذر الاتصال بالسيرفر. تحقق من الشبكة.',
+    badResponse: 'استجابة غير صالحة من السيرفر.',
+    generic: 'حدث خطأ في الاتصال.',
+    roomLabel: 'غرفة',
+    connected: 'متصل بالسيرفر',
+    noServer: 'السيرفر غير متصل',
+    reconnecting: 'جارٍ إعادة الاتصال…',
+    serverUnreachable: 'تعذر الوصول للسيرفر',
+    lobbyEmpty: 'لا يوجد لاعبون بعد. شارك رمز الغرفة أو كود QR للبدء.',
+    hostTag: 'المضيف',
+    readyTag: 'جاهز',
+    playerCount: (n, m) => `${n} من ${m}`,
+    startLocked: 'لا يمكن البدء حتى ينضم لاعب واحد على الأقل.',
+    startReady: (n) => `جاهز للبدء — ${n} لاعب، ولكم 5 دقائق للإجابة عن الأسئلة السبعة.`,
+    qrAria: 'رمز QR للانضمام إلى الغرفة',
+    qrFail: (m) => `تعذر إنشاء الرمز: ${m}`,
+    setupHostOnly: 'مضيف فقط',
+    setupHostPlays: 'مضيف ولاعب',
+    setupUnlimited: 'غير محدود',
+    setupPlayersCount: (n) => `${n} لاعبين`,
+    setupTime: '5 دقائق',
+    setupReady: 'كل شيء جاهز! يمكنك إنشاء الغرفة.',
+    setupNeedRoom: 'اكتب اسم الغرفة لإتمام الإعداد',
+    setupNeedHost: 'اكتب اسمك كلاعب لإتمام الإعداد',
+    tagUnanswered: 'بدون إجابة',
+    tagChosen: (k) => `اخترت ${k}`,
+    hostPanelEmpty: 'لا يوجد لاعبون بعد.',
+    hostChip: 'مضيف',
+    hostDone: 'أنهى',
+    answeredCount: (c, t) => `${c} من ${t}`,
+    statusHostOnly: (c, t) => `${c} من ${t} أنهوا الإجابات. ستظهر النتائج تلقائيًا عند اكتمال الجميع أو انتهاء الوقت.`,
+    statusSent: 'تم إرسال إجاباتك. انتظر بقية اللاعبين لعرض النتائج.',
+    statusExpired: 'انتهى الوقت. تُحتسب الإجابات المسجلة.',
+    statusAll: 'أجبت عن جميع الأسئلة. اضغط «إرسال الإجابات» لإنهاء دورك.',
+    statusProgress: (a, t) => `أجبت عن ${a} من ${t}. يمكنك تغيير اختياراتك قبل الإرسال.`,
+    hostOnlyBadge: 'غرفة مباشرة',
+    hostOnlyTitle: 'المشاركون يجيبون على الأسئلة',
+    hostOnlyNote: 'سيظهر الترتيب النهائي تلقائيًا عندما ينهي جميع اللاعبين أو ينتهي الوقت.',
+    counterDone: 'أنهوا',
+    counterAnswered: 'أجبت',
+    qBadge: '5 دقائق لكل الأسئلة',
+    qTitle: 'أجب عن الأسئلة السبعة قبل انتهاء الوقت',
+    qNote: 'يمكنك التنقل بين الأسئلة وتغيير إجاباتك قبل الإرسال. تُغلق الإجابات تلقائيًا عند انتهاء الوقت.',
+    submitFirst: 'أجب عن جميع الأسئلة أولًا.',
+    sentToast: 'تم إرسال إجاباتك',
+    finalPlayers: (n) => (n === 1 ? 'لاعب' : 'لاعبين'),
+    finalQuestions: 'أسئلة',
+    finalTop: 'أعلى نتيجة',
+    finalAccuracy: 'دقة الإجابات',
+    ofTotal: (n) => ` من ${n}`,
+    podiumRank: (n) => `المركز ${n}`,
+    points: (n) => `${n} نقطة`,
+    noPodium: 'لم يشارك أي لاعب في هذه الغرفة.',
+    noRest: 'لا يوجد لاعبون إضافيون — الجميع على المنصة.',
+    reviewEmpty: 'لم تُجب',
+    reviewCorrect: 'إجابتك صحيحة',
+    reviewWrong: (k) => `إجابتك ${k}`,
+    resultTitle: (name) => `نتائج ${name}`,
+    resultLine: (i, name, score, total) => `${i}. ${name} — ${score} من ${total}`,
+    leaveConfirm: 'هل تريد الخروج من الغرفة؟ ستفقد جلستك الحالية.',
+    soundOn: 'تم تشغيل الصوت',
+    soundOff: 'تم كتم الصوت',
+    needRoomName: 'اكتب اسم الغرفة أولًا.',
+    needHostName: 'اكتب اسمك كلاعب.',
+    needCode: 'أدخل رمز غرفة من 6 حروف.',
+    needName: 'اكتب اسمك أولًا.',
+    previewWaiting: 'في انتظار اللاعبين',
+    previewPlaying: 'المسابقة جارية',
+    previewFinished: 'انتهت المسابقة',
+    previewUnavailable: 'غير متاحة',
+    previewJoinable: (name, label, n) => `${name} — ${label} (${n} لاعب)`,
+    previewBlocked: (name, label) => `${name} — ${label}. لا يمكن الانضمام الآن.`,
+    previewNotFound: 'لم يتم العثور على غرفة بهذا الرمز.',
+    previewError: 'تعذر التحقق من الغرفة. تحقق من الشبكة.',
+    copyCodeLabel: 'تم نسخ رمز الغرفة',
+    copyLinkLabel: 'تم نسخ رابط الدعوة',
+    qrDownloaded: 'تم تنزيل رمز QR',
+    shareReset: 'تم استخدام رابط السيرفر الحالي',
+    invalidUrl: 'رابط غير صالح. استخدم رابطًا يبدأ بـ http أو https.',
+    shareUpdated: 'تم تحديث رابط المشاركة ورمز QR',
+    restoreExpired: 'انتهت صلاحية الغرفة السابقة.',
+    sessionEnded: 'انتهت جلستك في هذه الغرفة.',
+    bootError: 'تعذر الاتصال بالسيرفر. تأكد من تشغيل السيرفر.',
+    copyResultLabel: 'تم نسخ النتيجة',
+    guestHost: 'المضيف',
+  },
+  fr: {
+    copyDefault: 'Copié',
+    copyFailed: 'Copie automatique impossible. Copiez le lien manuellement.',
+    sessionExpired: 'Votre session a expiré. Reconnectez-vous.',
+    roomGone: 'Cette salle n’existe plus. Créez-en une nouvelle.',
+    roomExpired: 'Cette salle a expiré. Créez-en une nouvelle.',
+    netTimeout: 'Délai de connexion dépassé. Vérifiez le réseau.',
+    netFail: 'Impossible de joindre le serveur. Vérifiez le réseau.',
+    badResponse: 'Réponse invalide du serveur.',
+    generic: 'Une erreur de connexion est survenue.',
+    roomLabel: 'Salle',
+    connected: 'Connecté au serveur',
+    noServer: 'Serveur hors ligne',
+    reconnecting: 'Reconnexion…',
+    serverUnreachable: 'Serveur inaccessible',
+    lobbyEmpty: 'Aucun joueur pour l’instant. Partagez le code ou le QR pour commencer.',
+    hostTag: 'Hôte',
+    readyTag: 'Prêt',
+    playerCount: (n, m) => `${n} sur ${m}`,
+    startLocked: 'Impossible de lancer avant qu’au moins un joueur ait rejoint.',
+    startReady: (n) => `Prêt — ${n} joueur${n > 1 ? 's' : ''}, 5 minutes pour répondre aux 7 questions.`,
+    qrAria: 'QR code pour rejoindre la salle',
+    qrFail: (m) => `Impossible de générer le code : ${m}`,
+    setupHostOnly: 'Hôte uniquement',
+    setupHostPlays: 'Hôte et joueur',
+    setupUnlimited: 'Illimité',
+    setupPlayersCount: (n) => `${n} joueurs`,
+    setupTime: '5 minutes',
+    setupReady: 'Tout est prêt ! Vous pouvez créer la salle.',
+    setupNeedRoom: 'Saisissez le nom de la salle pour continuer',
+    setupNeedHost: 'Saisissez votre nom de joueur pour continuer',
+    tagUnanswered: 'Sans réponse',
+    tagChosen: (k) => `Choix ${k}`,
+    hostPanelEmpty: 'Aucun joueur pour l’instant.',
+    hostChip: 'Hôte',
+    hostDone: 'Terminé',
+    answeredCount: (c, t) => `${c} sur ${t}`,
+    statusHostOnly: (c, t) => `${c} sur ${t} ont terminé. Les résultats s’affichent dès que tout le monde a fini ou à la fin du temps.`,
+    statusSent: 'Vos réponses sont envoyées. Attendez les autres joueurs pour voir les résultats.',
+    statusExpired: 'Le temps est écoulé. Les réponses enregistrées sont comptabilisées.',
+    statusAll: 'Vous avez répondu à toutes les questions. Appuyez sur « Envoyer les réponses » pour terminer.',
+    statusProgress: (a, t) => `Vous avez répondu à ${a} sur ${t}. Vous pouvez modifier vos choix avant l’envoi.`,
+    hostOnlyBadge: 'Salle en direct',
+    hostOnlyTitle: 'Les participants répondent aux questions',
+    hostOnlyNote: 'Le classement final s’affichera dès que tous les joueurs auront terminé ou à la fin du temps.',
+    counterDone: 'Terminé',
+    counterAnswered: 'Répondu',
+    qBadge: '5 minutes pour toutes les questions',
+    qTitle: 'Répondez aux 7 questions avant la fin du temps',
+    qNote: 'Parcourez les questions et modifiez vos réponses avant l’envoi. Les réponses se ferment automatiquement à la fin du temps.',
+    submitFirst: 'Répondez d’abord à toutes les questions.',
+    sentToast: 'Vos réponses ont été envoyées',
+    finalPlayers: (n) => `${n === 1 ? 'joueur' : 'joueurs'}`,
+    finalQuestions: 'questions',
+    finalTop: 'Meilleur score',
+    finalAccuracy: 'Précision',
+    ofTotal: (n) => ` sur ${n}`,
+    podiumRank: (n) => (n === 1 ? '1re place' : `${n}e place`),
+    points: (n) => `${n} point${n > 1 ? 's' : ''}`,
+    noPodium: 'Aucun joueur n’a participé à cette salle.',
+    noRest: 'Aucun autre joueur — tout le monde est sur le podium.',
+    reviewEmpty: 'Sans réponse',
+    reviewCorrect: 'Votre réponse est correcte',
+    reviewWrong: (k) => `Votre réponse : ${k}`,
+    resultTitle: (name) => `Résultats — ${name}`,
+    resultLine: (i, name, score, total) => `${i}. ${name} — ${score} sur ${total}`,
+    leaveConfirm: 'Voulez-vous quitter la salle ? Votre session actuelle sera perdue.',
+    soundOn: 'Son activé',
+    soundOff: 'Son coupé',
+    needRoomName: 'Saisissez d’abord le nom de la salle.',
+    needHostName: 'Saisissez votre nom de joueur.',
+    needCode: 'Saisissez un code de salle de 6 caractères.',
+    needName: 'Saisissez d’abord votre nom.',
+    previewWaiting: 'En attente des joueurs',
+    previewPlaying: 'Quiz en cours',
+    previewFinished: 'Quiz terminé',
+    previewUnavailable: 'Indisponible',
+    previewJoinable: (name, label, n) => `${name} — ${label} (${n} joueur${n > 1 ? 's' : ''})`,
+    previewBlocked: (name, label) => `${name} — ${label}. Impossible de rejoindre pour l’instant.`,
+    previewNotFound: 'Aucune salle trouvée avec ce code.',
+    previewError: 'Impossible de vérifier la salle. Vérifiez le réseau.',
+    copyCodeLabel: 'Code de la salle copié',
+    copyLinkLabel: 'Lien d’invitation copié',
+    qrDownloaded: 'QR code téléchargé',
+    shareReset: 'Lien actuel du serveur utilisé',
+    invalidUrl: 'Lien invalide. Utilisez une adresse commençant par http ou https.',
+    shareUpdated: 'Lien de partage et QR code mis à jour',
+    restoreExpired: 'La salle précédente a expiré.',
+    sessionEnded: 'Votre session dans cette salle est terminée.',
+    bootError: 'Impossible de joindre le serveur. Vérifiez qu’il est démarré.',
+    copyResultLabel: 'Résultat copié',
+    guestHost: 'Hôte',
+  },
+};
+
+function t(key, ...args) {
+  const table = UI[state.lang] || UI.ar;
+  const entry = table[key] ?? UI.ar[key];
+  return typeof entry === 'function' ? entry(...args) : entry;
+}
+
+function isFr() {
+  return state.lang === 'fr';
+}
+
+function questionTitle(question) {
+  return isFr() && question.titleFr ? question.titleFr : question.title;
+}
+
+function questionNote(question) {
+  return isFr() && question.noteFr ? question.noteFr : question.note;
+}
+
+function questionAlt(question) {
+  return isFr() && question.imageAltFr ? question.imageAltFr : question.imageAlt;
+}
+
+function optionText(option) {
+  return isFr() && option.textFr ? option.textFr : option.text;
+}
+
 function currentLang() {
   return state.lang === 'fr' ? 'fr' : 'ar';
 }
 
-function applyLanguage(lang) {
+function applyLanguage(lang, { persist = true } = {}) {
   state.lang = lang === 'fr' ? 'fr' : 'ar';
-  store.set('sida:lang', state.lang);
+  if (persist) store.set('sida:lang', state.lang);
   const fr = state.lang === 'fr';
 
   $$('[data-i18n]').forEach((node) => {
@@ -141,17 +429,29 @@ function applyLanguage(lang) {
   });
   $$('[data-i18n-aria]').forEach((node) => {
     const key = node.dataset.i18nAria;
-    if (node.dataset.i18nAr === undefined) node.dataset.i18nAr = node.getAttribute('aria-label') || '';
-    node.setAttribute('aria-label', fr && LANG_FR[key] ? LANG_FR[key] : node.dataset.i18nAr);
+    if (node.dataset.i18nArAria === undefined) node.dataset.i18nArAria = node.getAttribute('aria-label') || '';
+    node.setAttribute('aria-label', fr && LANG_FR[key] ? LANG_FR[key] : node.dataset.i18nArAria);
+  });
+  $$('[data-i18n-title]').forEach((node) => {
+    const key = node.dataset.i18nTitle;
+    if (node.dataset.i18nArTitle === undefined) node.dataset.i18nArTitle = node.getAttribute('title') || '';
+    node.setAttribute('title', fr && LANG_FR[key] ? LANG_FR[key] : node.dataset.i18nArTitle);
+  });
+  $$('[data-i18n-placeholder]').forEach((node) => {
+    const key = node.dataset.i18nPlaceholder;
+    if (node.dataset.i18nArPlaceholder === undefined) node.dataset.i18nArPlaceholder = node.getAttribute('placeholder') || '';
+    node.setAttribute('placeholder', fr && LANG_FR[key] ? LANG_FR[key] : node.dataset.i18nArPlaceholder);
+  });
+  $$('[data-i18n-alt]').forEach((node) => {
+    const key = node.dataset.i18nAlt;
+    if (node.dataset.i18nArAlt === undefined) node.dataset.i18nArAlt = node.getAttribute('alt') || '';
+    node.setAttribute('alt', fr && LANG_FR[key] ? LANG_FR[key] : node.dataset.i18nArAlt);
   });
 
-  const topbar = $('.topbar');
-  const menu = $('#screen-menu');
-  [topbar, menu].forEach((node) => {
-    if (!node) return;
-    node.dir = fr ? 'ltr' : 'rtl';
-    node.lang = fr ? 'fr' : 'ar';
-  });
+  const root = document.documentElement;
+  root.classList.toggle('lang-fr', fr);
+  root.lang = fr ? 'fr' : 'ar';
+  root.dir = fr ? 'ltr' : 'rtl';
   document.title = LANG_TITLES[state.lang];
   const desc = $('meta[name="description"]');
   if (desc) desc.setAttribute('content', LANG_DESCRIPTIONS[state.lang]);
@@ -159,6 +459,16 @@ function applyLanguage(lang) {
     button.classList.toggle('is-active', button.dataset.lang === state.lang);
     button.setAttribute('aria-pressed', String(button.dataset.lang === state.lang));
   });
+
+  state.lobbySignature = '';
+  state.quizBuiltFor = null;
+  updateSetupPreview();
+  updateRoomPill();
+  if (state.room) {
+    if (state.renderedScreen === 'lobby') renderLobby();
+    else if (state.renderedScreen === 'question') renderQuestion();
+    else if (state.renderedScreen === 'final') renderFinal(false);
+  }
   renderFact(0, true);
   renderSoundIcon();
 }
@@ -205,12 +515,12 @@ function toast(message, type = '') {
 
 function sessionLost(error) {
   if (error.status === 403) {
-    toast('انتهت صلاحية جلستك. أعد الدخول من جديد.', 'error');
+    toast(t('sessionExpired'), 'error');
     exitToMenu(true);
     return true;
   }
   if (error.status === 404) {
-    toast('لم تعد الغرفة موجودة. أنشئ غرفة جديدة.', 'error');
+    toast(t('roomGone'), 'error');
     exitToMenu(true);
     return true;
   }
@@ -275,7 +585,7 @@ function avatarHtml(player, className = 'player-avatar') {
   return `<span class="${className}" style="background:${avatarColor(player.id)}">${escapeHtml(initials(player.name))}</span>`;
 }
 
-async function copyText(text, label = 'تم النسخ') {
+async function copyText(text, label = t('copyDefault')) {
   try {
     if (navigator.clipboard && window.isSecureContext) {
       await navigator.clipboard.writeText(text);
@@ -298,7 +608,7 @@ async function copyText(text, label = 'تم النسخ') {
     try { copied = document.execCommand('copy'); } catch (_) { copied = false; }
     input.remove();
     if (copied) toast(label, 'success');
-    else toast('تعذر النسخ تلقائيًا. انسخ الرابط يدويًا.', 'error');
+    else toast(t('copyFailed'), 'error');
   }
 }
 
@@ -319,7 +629,7 @@ function updateRoomPill() {
   const pill = $('#roomPill');
   if (state.code && state.room) {
     pill.hidden = false;
-    pill.innerHTML = `<span class="room-pill-label">${state.lang === 'fr' ? 'Salle' : 'غرفة'}</span><strong>${state.code}</strong>`;
+    pill.innerHTML = `<span class="room-pill-label">${t('roomLabel')}</span><strong>${state.code}</strong>`;
   } else {
     pill.hidden = true;
   }
@@ -329,7 +639,7 @@ function setConnection(online, text) {
   const dot = $('#connectionDot');
   const label = $('#connectionState');
   if (dot) dot.classList.toggle('is-offline', !online);
-  if (label) label.textContent = text || (online ? 'متصل بالسيرفر' : 'السيرفر غير متصل');
+  if (label) label.textContent = text || (online ? t('connected') : t('noServer'));
 }
 
 function renderSoundIcon() {
@@ -360,15 +670,15 @@ async function api(path, options = {}) {
       signal: controller.signal,
     });
   } catch (error) {
-    if (error.name === 'AbortError') throw new Error('انتهت مهلة الاتصال. تحقق من الشبكة.');
-    throw new Error('تعذر الاتصال بالسيرفر. تحقق من الشبكة.');
+    if (error.name === 'AbortError') throw new Error(t('netTimeout'));
+    throw new Error(t('netFail'));
   } finally {
     clearTimeout(timeout);
   }
   let data;
-  try { data = await response.json(); } catch (_) { data = { ok: false, error: 'استجابة غير صالحة من السيرفر.' }; }
+  try { data = await response.json(); } catch (_) { data = { ok: false, error: t('badResponse') }; }
   if (!response.ok || data.ok === false) {
-    const failure = new Error(data.error || 'حدث خطأ في الاتصال.');
+    const failure = new Error(data.error || t('generic'));
     failure.status = response.status;
     throw failure;
   }
@@ -383,7 +693,7 @@ async function verifyRoomAlive() {
     onRoom(data.room);
   } catch (error) {
     if (error.status === 404) {
-      toast('انتهت صلاحية الغرفة. أنشئ غرفة جديدة.', 'error');
+      toast(t('roomExpired'), 'error');
       exitToMenu(true);
     }
   } finally {
@@ -417,13 +727,13 @@ function connectStream() {
   };
   source.onerror = () => {
     state.streamFailures += 1;
-    setConnection(false, 'جارٍ إعادة الاتصال…');
+    setConnection(false, t('reconnecting'));
     if (state.streamFailures >= 2 && !state.streamReady) fallBackToPolling();
     if (state.streamFailures === 3) verifyRoomAlive();
   };
   source.onopen = () => {
     state.streamFailures = 0;
-    setConnection(true, 'متصل بالسيرفر');
+    setConnection(true, t('connected'));
   };
   // Some proxies and CDNs hold the event stream open without forwarding frames.
   // If nothing arrives shortly after connecting, switch to lightweight polling.
@@ -444,12 +754,12 @@ async function pollRoomOnce() {
   if (!state.code) { stopPolling(); return; }
   try {
     const data = await api(`/api/room/${state.code}`);
-    setConnection(true, 'متصل بالسيرفر');
+    setConnection(true, t('connected'));
     onRoom(data.room);
   } catch (error) {
-    setConnection(false, 'تعذر الوصول للسيرفر');
+    setConnection(false, t('serverUnreachable'));
     if (error.status === 404) {
-      toast('انتهت صلاحية الغرفة. أنشئ غرفة جديدة.', 'error');
+      toast(t('roomExpired'), 'error');
       exitToMenu(true);
     }
   }
@@ -471,12 +781,12 @@ function updateSetupPreview() {
   const hostReady = !state.hostPlays || $('#hostName').value.trim().length >= 2;
   const ready = roomNameReady && hostReady;
 
-  $('#setupRole').textContent = state.hostPlays ? 'مضيف ولاعب' : 'مضيف فقط';
-  $('#setupPlayers').textContent = state.limit === 'unlimited' ? 'غير محدود' : `${state.limit} لاعبين`;
-  $('#setupTime').textContent = '5 دقائق';
+  $('#setupRole').textContent = state.hostPlays ? t('setupHostPlays') : t('setupHostOnly');
+  $('#setupPlayers').textContent = state.limit === 'unlimited' ? t('setupUnlimited') : t('setupPlayersCount', state.limit);
+  $('#setupTime').textContent = t('setupTime');
   $('#setupReady').textContent = ready
-    ? 'كل شيء جاهز! يمكنك إنشاء الغرفة.'
-    : (!roomNameReady ? 'اكتب اسم الغرفة لإتمام الإعداد' : 'اكتب اسمك كلاعب لإتمام الإعداد');
+    ? t('setupReady')
+    : (!roomNameReady ? t('setupNeedRoom') : t('setupNeedHost'));
   $('#setupPreview').classList.toggle('is-ready', ready);
   const done = Number(roomNameReady) + (state.hostPlays ? Number(hostReady) : 0);
   const total = state.hostPlays ? 2 : 1;
@@ -503,7 +813,7 @@ function buildQr(text) {
   }
   return {
     count, total, margin, modules, path,
-    svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${total} ${total}" width="230" height="230" role="img" aria-label="رمز QR للانضمام إلى الغرفة"><rect width="${total}" height="${total}" fill="#fff"/><path d="${path}" fill="#2a1f1c" shape-rendering="crispEdges"/></svg>`,
+    svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${total} ${total}" width="230" height="230" role="img" aria-label="${escapeHtml(t('qrAria'))}"><rect width="${total}" height="${total}" fill="#fff"/><path d="${path}" fill="#2a1f1c" shape-rendering="crispEdges"/></svg>`,
   };
 }
 
@@ -532,7 +842,7 @@ function renderQr() {
     frame.innerHTML = qr.svg;
     frame.dataset.payload = url;
   } catch (error) {
-    frame.innerHTML = `<div class="qr-loading">تعذر إنشاء الرمز: ${escapeHtml(error.message)}</div>`;
+    frame.innerHTML = `<div class="qr-loading">${escapeHtml(t('qrFail', error.message))}</div>`;
   }
 }
 
@@ -542,7 +852,7 @@ function renderLobby() {
   const players = room.players;
   const signature = JSON.stringify([
     room.code, room.name, room.maxPlayers, room.hostPlayerId || '',
-    state.role, Boolean(state.playerToken), preferredBaseUrl(),
+    state.role, Boolean(state.playerToken), preferredBaseUrl(), state.lang,
     players.map((player) => [player.id, player.name]),
   ]);
   if (signature === state.lobbySignature) return;
@@ -554,17 +864,17 @@ function renderLobby() {
 
   const list = $('#playerList');
   if (!players.length) {
-    list.innerHTML = '<div class="player-empty">لا يوجد لاعبون بعد. شارك رمز الغرفة أو كود QR للبدء.</div>';
+    list.innerHTML = `<div class="player-empty">${escapeHtml(t('lobbyEmpty'))}</div>`;
   } else {
     list.innerHTML = players.map((player, index) => `
       <div class="player-row" style="animation-delay:${index * 60}ms">
         ${avatarHtml(player)}
         <span class="player-name">${escapeHtml(player.name)}</span>
-        ${room.hostPlayerId === player.id ? '<span class="player-tag is-host">المضيف</span>' : '<span class="player-tag">جاهز</span>'}
+        ${room.hostPlayerId === player.id ? `<span class="player-tag is-host">${escapeHtml(t('hostTag'))}</span>` : `<span class="player-tag">${escapeHtml(t('readyTag'))}</span>`}
       </div>
     `).join('');
   }
-  $('#playerCount').textContent = `${players.length} من ${room.maxPlayers ?? '∞'}`;
+  $('#playerCount').textContent = t('playerCount', players.length, room.maxPlayers ?? '∞');
 
   const isHost = state.role === 'host';
   $('#lobbyControls').hidden = !isHost;
@@ -572,11 +882,9 @@ function renderLobby() {
   const startBtn = $('#startBtn');
   startBtn.disabled = players.length < 1;
   if (players.length < 1) {
-    $('#startNote').textContent = 'لا يمكن البدء حتى ينضم لاعب واحد على الأقل.';
-  } else if (state.role === 'host' && state.playerToken) {
-    $('#startNote').textContent = `جاهز للبدء — ${players.length} لاعب، ولكم 5 دقائق للإجابة عن الأسئلة السبعة.`;
+    $('#startNote').textContent = t('startLocked');
   } else {
-    $('#startNote').textContent = `جاهز للبدء — ${players.length} لاعب، ولكم 5 دقائق للإجابة عن الأسئلة السبعة.`;
+    $('#startNote').textContent = t('startReady', players.length);
   }
 
   const input = $('#shareUrlInput');
@@ -688,22 +996,22 @@ function buildQuizSheet() {
   sheet.innerHTML = QUESTIONS.map((question, index) => `
     <article class="quiz-question" data-question="${index}">
       <div class="quiz-question-media">
-        <img src="${escapeHtml(question.image || '')}" alt="${escapeHtml(question.imageAlt || '')}" width="960" height="640" loading="lazy" decoding="async" />
+        <img src="${escapeHtml(question.image || '')}" alt="${escapeHtml(questionAlt(question))}" width="960" height="640" loading="lazy" decoding="async" />
         <span class="quiz-question-number">${String(index + 1).padStart(2, '0')}</span>
       </div>
       <div class="quiz-question-body">
         <div class="quiz-question-head">
           <div class="quiz-question-copy">
-            <h3>${escapeHtml(question.title)}</h3>
-            ${question.note ? `<p>${escapeHtml(question.note)}</p>` : ''}
+            <h3>${escapeHtml(questionTitle(question))}</h3>
+            ${questionNote(question) ? `<p>${escapeHtml(questionNote(question))}</p>` : ''}
           </div>
-          <span class="quiz-question-tag" data-tag="${index}">بدون إجابة</span>
+          <span class="quiz-question-tag" data-tag="${index}">${escapeHtml(t('tagUnanswered'))}</span>
         </div>
         <div class="options-grid quiz-options">
           ${question.options.map((option, optionIndex) => `
             <button type="button" class="option" data-question="${index}" data-key="${option.key}">
               <span class="option-letter">${OPTION_LETTERS[optionIndex]}</span>
-              <span class="option-text">${escapeHtml(option.text)}</span>
+              <span class="option-text">${escapeHtml(optionText(option))}</span>
               <span class="option-check">${icon('check')}</span>
             </button>`).join('')}
         </div>
@@ -723,7 +1031,7 @@ function applyQuizLocks() {
     const chosen = state.answers[index];
     const tag = card.querySelector('[data-tag]');
     card.classList.toggle('is-answered', Boolean(chosen));
-    if (tag) tag.textContent = chosen ? `اخترت ${chosen}` : 'بدون إجابة';
+    if (tag) tag.textContent = chosen ? t('tagChosen', chosen) : t('tagUnanswered');
   });
 }
 
@@ -736,7 +1044,7 @@ function renderHostProgress() {
   const total = room.players.length;
   const completed = room.players.filter((player) => player.completed).length;
   const count = $('#answeredCount');
-  if (count) count.textContent = `${completed} من ${total}`;
+  if (count) count.textContent = t('answeredCount', completed, total);
   const meter = $('#answeredMeter');
   if (meter) meter.style.width = total ? `${(completed / total) * 100}%` : '0%';
   const list = $('#hostProgressList');
@@ -745,10 +1053,10 @@ function renderHostProgress() {
     ? room.players.map((player) => `
         <div class="host-progress-row">
           ${avatarHtml(player)}
-          <span class="player-name">${escapeHtml(player.name)}${room.hostPlayerId === player.id ? ' <span class="host-chip">مضيف</span>' : ''}</span>
-          <span class="host-progress-state ${player.completed ? 'is-done' : ''}">${player.completed ? 'أنهى' : `${player.answeredCount ?? 0} / ${QUESTION_COUNT}`}</span>
+          <span class="player-name">${escapeHtml(player.name)}${room.hostPlayerId === player.id ? ` <span class="host-chip">${escapeHtml(t('hostChip'))}</span>` : ''}</span>
+          <span class="host-progress-state ${player.completed ? 'is-done' : ''}">${player.completed ? escapeHtml(t('hostDone')) : `${player.answeredCount ?? 0} / ${QUESTION_COUNT}`}</span>
         </div>`).join('')
-    : '<div class="player-empty">لا يوجد لاعبون بعد.</div>';
+    : `<div class="player-empty">${escapeHtml(t('hostPanelEmpty'))}</div>`;
 }
 
 function setAnswerStatus() {
@@ -764,21 +1072,21 @@ function setAnswerStatus() {
   if (hostOnly) {
     const completed = room.players.filter((player) => player.completed).length;
     status.className = 'answer-status';
-    status.innerHTML = `${icon('users')} ${completed} من ${room.players.length} أنهوا الإجابات. ستظهر النتائج تلقائيًا عند اكتمال الجميع أو انتهاء الوقت.`;
+    status.innerHTML = `${icon('users')} ${escapeHtml(t('statusHostOnly', completed, room.players.length))}`;
     return;
   }
   if (state.submitted || me?.completed) {
     status.className = 'answer-status success';
-    status.innerHTML = `${icon('check-circle')} تم إرسال إجاباتك. انتظر بقية اللاعبين لعرض النتائج.`;
+    status.innerHTML = `${icon('check-circle')} ${escapeHtml(t('statusSent'))}`;
   } else if (state.expired) {
     status.className = 'answer-status';
-    status.innerHTML = `${icon('clock')} انتهى الوقت. تُحتسب الإجابات المسجلة.`;
+    status.innerHTML = `${icon('clock')} ${escapeHtml(t('statusExpired'))}`;
   } else if (answered >= QUESTION_COUNT) {
     status.className = 'answer-status success';
-    status.innerHTML = `${icon('check-circle')} أجبت عن جميع الأسئلة. اضغط «إرسال الإجابات» لإنهاء دورك.`;
+    status.innerHTML = `${icon('check-circle')} ${escapeHtml(t('statusAll'))}`;
   } else {
     status.className = 'answer-status';
-    status.innerHTML = `${icon('info')} أجبت عن ${answered} من ${QUESTION_COUNT}. يمكنك تغيير اختياراتك قبل الإرسال.`;
+    status.innerHTML = `${icon('info')} ${escapeHtml(t('statusProgress', answered, QUESTION_COUNT))}`;
   }
 }
 
@@ -801,21 +1109,21 @@ function renderQuestion() {
   const sheet = $('#quizSheet');
   if (hostOnly) {
     if (sheet) sheet.hidden = true;
-    $('#qBadge').textContent = 'غرفة مباشرة';
-    $('#qTitle').textContent = 'المشاركون يجيبون على الأسئلة';
-    $('#qNote').textContent = 'سيظهر الترتيب النهائي تلقائيًا عندما ينهي جميع اللاعبين أو ينتهي الوقت.';
+    $('#qBadge').textContent = t('hostOnlyBadge');
+    $('#qTitle').textContent = t('hostOnlyTitle');
+    $('#qNote').textContent = t('hostOnlyNote');
     const counterLabel = $('#qCounterLabel');
-    if (counterLabel) counterLabel.textContent = 'أنهوا';
+    if (counterLabel) counterLabel.textContent = t('counterDone');
     const completedPlayers = room.players.filter((player) => player.completed).length;
     $('#qIndex').textContent = String(completedPlayers);
     $('#qTotal').textContent = String(room.players.length || 0);
   } else {
     if (sheet) sheet.hidden = false;
-    $('#qBadge').textContent = '5 دقائق لكل الأسئلة';
-    $('#qTitle').textContent = 'أجب عن الأسئلة السبعة قبل انتهاء الوقت';
-    $('#qNote').textContent = 'يمكنك التنقل بين الأسئلة وتغيير إجاباتك قبل الإرسال. تُغلق الإجابات تلقائيًا عند انتهاء الوقت.';
+    $('#qBadge').textContent = t('qBadge');
+    $('#qTitle').textContent = t('qTitle');
+    $('#qNote').textContent = t('qNote');
     const counterLabel = $('#qCounterLabel');
-    if (counterLabel) counterLabel.textContent = 'أجبت';
+    if (counterLabel) counterLabel.textContent = t('counterAnswered');
     $('#qTotal').textContent = String(QUESTION_COUNT);
     if (state.quizBuiltFor !== room.code) {
       buildQuizSheet();
@@ -889,7 +1197,7 @@ async function chooseAnswer(index, key) {
 async function submitAllAnswers() {
   if (state.submitted || state.expired) return;
   if (Object.keys(state.answers).length < QUESTION_COUNT) {
-    toast('أجب عن جميع الأسئلة أولًا.', 'error');
+    toast(t('submitFirst'), 'error');
     return;
   }
   const button = $('#submitAnswersBtn');
@@ -908,7 +1216,7 @@ async function submitAllAnswers() {
     setAnswerStatus();
     if (button) button.disabled = true;
     beep(820, 0.1);
-    toast('تم إرسال إجاباتك', 'success');
+    toast(t('sentToast'), 'success');
   } catch (error) {
     if (sessionLost(error)) return;
     toast(error.message, 'error');
@@ -956,10 +1264,10 @@ function renderFinal() {
   const accuracy = sorted.length ? Math.round((totalCorrect / (sorted.length * QUESTION_COUNT)) * 100) : 0;
 
   $('#finalStats').innerHTML = [
-    { count: sorted.length, suffix: '', label: 'لاعب' },
-    { count: QUESTION_COUNT, suffix: '', label: 'أسئلة' },
-    { count: top[0]?.score ?? 0, suffix: ` من ${QUESTION_COUNT}`, label: 'أعلى نتيجة' },
-    { count: accuracy, suffix: '%', label: 'دقة الإجابات' },
+    { count: sorted.length, suffix: '', label: t('finalPlayers', sorted.length) },
+    { count: QUESTION_COUNT, suffix: '', label: t('finalQuestions') },
+    { count: top[0]?.score ?? 0, suffix: t('ofTotal', QUESTION_COUNT), label: t('finalTop') },
+    { count: accuracy, suffix: '%', label: t('finalAccuracy') },
   ].map((item) => `
     <div class="final-stat">
       <strong data-count="${item.count}" data-suffix="${item.suffix}">0${item.suffix}</strong>
@@ -977,13 +1285,13 @@ function renderFinal() {
         ${position === 0 ? '<span class="crown-rays" aria-hidden="true"></span>' : ''}
         <div class="podium-medal">${medal}</div>
         ${avatarHtml(player, 'podium-avatar')}
-        <div class="podium-rank">المركز ${position + 1}</div>
-        <div class="podium-name">${escapeHtml(player.name)}${isHostPlayer ? ' <span class="host-chip">مضيف</span>' : ''}</div>
-        <div class="podium-title">${TITLES[position]}</div>
+        <div class="podium-rank">${escapeHtml(t('podiumRank', position + 1))}</div>
+        <div class="podium-name">${escapeHtml(player.name)}${isHostPlayer ? ` <span class="host-chip">${escapeHtml(t('hostChip'))}</span>` : ''}</div>
+        <div class="podium-title">${TITLES[state.lang][position]}</div>
         <div class="podium-bar"><span style="width:${(player.score / QUESTION_COUNT) * 100}%"></span></div>
-        <div class="podium-score">${player.score}<small> من ${QUESTION_COUNT}</small></div>
+        <div class="podium-score">${player.score}<small>${escapeHtml(t('ofTotal', QUESTION_COUNT))}</small></div>
       </div>`;
-  }).join('') || '<div class="player-empty">لم يشارك أي لاعب في هذه الغرفة.</div>';
+  }).join('') || `<div class="player-empty">${escapeHtml(t('noPodium'))}</div>`;
 
   const rest = sorted.slice(3);
   $('#restList').innerHTML = rest.length
@@ -993,9 +1301,9 @@ function renderFinal() {
           ${avatarHtml(player)}
           <span class="name">${escapeHtml(player.name)}</span>
           <span class="rest-bar"><span style="width:${(player.score / QUESTION_COUNT) * 100}%"></span></span>
-          <span class="pts">${player.score} نقطة</span>
+          <span class="pts">${escapeHtml(t('points', player.score))}</span>
         </div>`).join('')
-    : '<div class="player-empty">لا يوجد لاعبون إضافيون — الجميع على المنصة.</div>';
+    : `<div class="player-empty">${escapeHtml(t('noRest'))}</div>`;
 
   renderReview();
 
@@ -1018,16 +1326,16 @@ function renderReview() {
     const isCorrect = Boolean(mine) && correct.includes(mine);
     const stateClass = !mine ? 'is-empty' : (isCorrect ? 'is-correct' : 'is-wrong');
     const correctText = correct
-      .map((key) => `${key}) ${escapeHtml(question.options.find((option) => option.key === key)?.text || '')}`)
+      .map((key) => `${key}) ${escapeHtml(optionText(question.options.find((option) => option.key === key) || { text: '' }))}`)
       .join(' — ');
     const mineText = !mine
-      ? 'لم تُجب'
-      : (isCorrect ? `${icon('check')} إجابتك صحيحة` : `${icon('x')} إجابتك ${mine}`);
+      ? escapeHtml(t('reviewEmpty'))
+      : (isCorrect ? `${icon('check')} ${escapeHtml(t('reviewCorrect'))}` : `${icon('x')} ${escapeHtml(t('reviewWrong', mine))}`);
     return `
       <div class="review-row ${stateClass}">
         <span class="review-num">${String(index + 1).padStart(2, '0')}</span>
         <div class="review-copy">
-          <strong>${escapeHtml(question.title)}</strong>
+          <strong>${escapeHtml(questionTitle(question))}</strong>
           <span class="review-answer">${correctText}</span>
         </div>
         <span class="review-state">${mineText}</span>
@@ -1039,8 +1347,8 @@ function resultText() {
   const room = state.room;
   if (!room) return '';
   const sorted = [...room.players].sort((a, b) => b.score - a.score || a.joinedAt - b.joinedAt);
-  const lines = sorted.map((player, i) => `${i + 1}. ${player.name} — ${player.score} من ${QUESTION_COUNT}`);
-  return [`نتائج ${room.name}`, ...lines].join('\n');
+  const lines = sorted.map((player, i) => t('resultLine', i + 1, player.name, player.score, QUESTION_COUNT));
+  return [t('resultTitle', room.name), ...lines].join('\n');
 }
 
 /* ------------------------------------------------------------------------- */
@@ -1050,6 +1358,7 @@ function onRoom(room) {
   const previousStatus = state.room?.status;
   state.room = room;
   state.clockOffset = room.serverNow * 1000 - Date.now();
+  if (room.lang && room.lang !== state.lang) applyLanguage(room.lang, { persist: false });
   updateRoomPill();
 
   if (room.status === 'finished') {
@@ -1082,7 +1391,7 @@ function storeSession(code) {
 
 function exitToMenu(force = false) {
   if (!force && state.room && state.room.status !== 'finished' && state.room.players.length) {
-    const leave = window.confirm('هل تريد الخروج من الغرفة؟ ستفقد جلستك الحالية.');
+    const leave = window.confirm(t('leaveConfirm'));
     if (!leave) return false;
   }
   stopTimer();
@@ -1142,7 +1451,7 @@ async function restoreSession() {
     } else {
       const player = data.room.players.find((p) => p.id === playerId);
       if (!player) {
-        const failure = new Error('انتهت جلستك في هذه الغرفة.');
+        const failure = new Error(t('sessionEnded'));
         failure.status = 403;
         throw failure;
       }
@@ -1157,7 +1466,7 @@ async function restoreSession() {
   } catch (error) {
     if (error.status === 404 || error.status === 403) {
       clearSession();
-      if (error.status === 404) toast('انتهت صلاحية الغرفة السابقة.', 'error');
+      if (error.status === 404) toast(t('restoreExpired'), 'error');
     }
     return false;
   }
@@ -1181,7 +1490,7 @@ $('#soundBtn').addEventListener('click', () => {
   store.set('sida:sound', state.sound ? 'on' : 'off');
   renderSoundIcon();
   if (state.sound) beep(700, 0.08);
-  toast(state.sound ? 'تم تشغيل الصوت' : 'تم كتم الصوت');
+  toast(state.sound ? t('soundOn') : t('soundOff'));
 });
 
 $('#createBack').addEventListener('click', () => showScreen('menu'));
@@ -1212,9 +1521,9 @@ $('#hostName').addEventListener('input', updateSetupPreview);
 
 $('#createBtn').addEventListener('click', async () => {
   const name = $('#roomName').value.trim();
-  if (name.length < 2) { toast('اكتب اسم الغرفة أولًا.', 'error'); $('#roomName').focus(); return; }
-  const hostName = state.hostPlays ? ($('#hostName').value.trim() || 'المضيف') : '';
-  if (state.hostPlays && hostName.length < 2) { toast('اكتب اسمك كلاعب.', 'error'); $('#hostName').focus(); return; }
+  if (name.length < 2) { toast(t('needRoomName'), 'error'); $('#roomName').focus(); return; }
+  const hostName = state.hostPlays ? ($('#hostName').value.trim() || t('guestHost')) : '';
+  if (state.hostPlays && hostName.length < 2) { toast(t('needHostName'), 'error'); $('#hostName').focus(); return; }
   const button = $('#createBtn');
   button.disabled = true;
   try {
@@ -1225,6 +1534,7 @@ $('#createBtn').addEventListener('click', async () => {
         maxPlayers: state.limit,
         hostPlays: state.hostPlays,
         hostName,
+        lang: state.lang,
       },
     });
     state.role = 'host';
@@ -1261,23 +1571,23 @@ async function refreshJoinPreview() {
     preview.hidden = false;
     const status = data.room.status;
     const label = {
-      lobby: 'في انتظار اللاعبين',
-      playing: 'المسابقة جارية',
-      revealed: 'المسابقة جارية',
-      finished: 'انتهت المسابقة',
-    }[status] || 'غير متاحة';
+      lobby: t('previewWaiting'),
+      playing: t('previewPlaying'),
+      revealed: t('previewPlaying'),
+      finished: t('previewFinished'),
+    }[status] || t('previewUnavailable');
     const joinable = status === 'lobby';
     preview.classList.toggle('is-error', !joinable);
     preview.innerHTML = joinable
-      ? `${icon('check-circle')} ${escapeHtml(data.room.name)} — ${label} (${data.room.players.length} لاعب)`
-      : `${icon('alert')} ${escapeHtml(data.room.name)} — ${label}. لا يمكن الانضمام الآن.`;
+      ? `${icon('check-circle')} ${escapeHtml(t('previewJoinable', data.room.name, label, data.room.players.length))}`
+      : `${icon('alert')} ${escapeHtml(t('previewBlocked', data.room.name, label))}`;
   } catch (error) {
     if ($('#joinCode').value.trim().toUpperCase() !== code) return;
     preview.hidden = false;
     preview.classList.add('is-error');
     preview.innerHTML = error.status === 404
-      ? `${icon('alert')} لم يتم العثور على غرفة بهذا الرمز.`
-      : `${icon('alert')} تعذر التحقق من الغرفة. تحقق من الشبكة.`;
+      ? `${icon('alert')} ${escapeHtml(t('previewNotFound'))}`
+      : `${icon('alert')} ${escapeHtml(t('previewError'))}`;
   }
 }
 
@@ -1290,8 +1600,8 @@ $('#joinCode').addEventListener('input', () => {
 $('#joinBtn').addEventListener('click', async () => {
   const code = $('#joinCode').value.trim().toUpperCase();
   const name = $('#joinName').value.trim();
-  if (!/^[A-Z0-9]{6}$/.test(code)) { toast('أدخل رمز غرفة من 6 حروف.', 'error'); return; }
-  if (name.length < 2) { toast('اكتب اسمك أولًا.', 'error'); $('#joinName').focus(); return; }
+  if (!/^[A-Z0-9]{6}$/.test(code)) { toast(t('needCode'), 'error'); return; }
+  if (name.length < 2) { toast(t('needName'), 'error'); $('#joinName').focus(); return; }
   const button = $('#joinBtn');
   button.disabled = true;
   try {
@@ -1345,8 +1655,8 @@ $('#quizSheet').addEventListener('click', (event) => {
 
 $('#submitAnswersBtn').addEventListener('click', submitAllAnswers);
 
-$('#copyCodeBtn').addEventListener('click', () => copyText(state.code, 'تم نسخ رمز الغرفة'));
-$('#copyLinkBtn').addEventListener('click', () => copyText(joinUrl(), 'تم نسخ رابط الدعوة'));
+$('#copyCodeBtn').addEventListener('click', () => copyText(state.code, t('copyCodeLabel')));
+$('#copyLinkBtn').addEventListener('click', () => copyText(joinUrl(), t('copyLinkLabel')));
 
 $('#downloadQrBtn').addEventListener('click', () => {
   try {
@@ -1370,7 +1680,7 @@ $('#downloadQrBtn').addEventListener('click', () => {
     link.href = canvas.toDataURL('image/png');
     link.download = `sida-quiz-${state.code}.png`;
     link.click();
-    toast('تم تنزيل رمز QR', 'success');
+    toast(t('qrDownloaded'), 'success');
   } catch (error) { toast(error.message, 'error'); }
 });
 
@@ -1380,7 +1690,7 @@ $('#shareUrlInput').addEventListener('change', (event) => {
     state.shareUrl = '';
     store.remove('sida:shareUrl');
     renderLobby();
-    toast('تم استخدام رابط السيرفر الحالي', 'success');
+    toast(t('shareReset'), 'success');
     return;
   }
   if (!/^https?:\/\//i.test(value)) value = `https://${value}`;
@@ -1389,19 +1699,19 @@ $('#shareUrlInput').addEventListener('change', (event) => {
     if (!/^https?:$/.test(parsed.protocol)) throw new Error('bad protocol');
     state.shareUrl = `${parsed.origin}${parsed.pathname.replace(/\/$/, '')}`;
   } catch (_) {
-    toast('رابط غير صالح. استخدم رابطًا يبدأ بـ http أو https.', 'error');
+    toast(t('invalidUrl'), 'error');
     event.target.value = preferredBaseUrl();
     return;
   }
   store.set('sida:shareUrl', state.shareUrl);
   event.target.value = state.shareUrl;
   renderQr();
-  toast('تم تحديث رابط المشاركة ورمز QR', 'success');
+  toast(t('shareUpdated'), 'success');
 });
 
 $('#finalHomeBtn').addEventListener('click', () => exitToMenu());
 $('#newRoomBtn').addEventListener('click', () => { if (exitToMenu()) showScreen('create'); });
-$('#copyResultBtn').addEventListener('click', () => copyText(resultText(), 'تم نسخ النتيجة'));
+$('#copyResultBtn').addEventListener('click', () => copyText(resultText(), t('copyResultLabel')));
 
 /* Keyboard: Escape returns to the menu. */
 document.addEventListener('keydown', (event) => {
@@ -1410,10 +1720,10 @@ document.addEventListener('keydown', (event) => {
 
 /* Recover cleanly after sleep, tab switches, or a dropped Wi-Fi connection. */
 window.addEventListener('online', () => {
-  setConnection(true, 'متصل بالسيرفر');
+  setConnection(true, t('connected'));
   if (state.code) connectStream();
 });
-window.addEventListener('offline', () => setConnection(false, 'لا يوجد اتصال بالشبكة'));
+window.addEventListener('offline', () => setConnection(false, t('noServer')));
 document.addEventListener('visibilitychange', () => {
   if (document.hidden || !state.code) return;
   api(`/api/room/${state.code}`)
@@ -1441,47 +1751,27 @@ function factList() {
 function renderFact(index, force) {
   const text = $('#factText');
   const dots = $('#factDots');
-  if (!text || !dots) return;
+  if (!text) return;
   const list = factList();
   const safeIndex = ((index % list.length) + list.length) % list.length;
   state.factIndex = safeIndex;
-  if (force) dots.innerHTML = list.map((_, i) => `<span class="${i === safeIndex ? 'is-active' : ''}"></span>`).join('');
+  if (dots && force) dots.innerHTML = list.map((_, i) => `<span class="${i === safeIndex ? 'is-active' : ''}"></span>`).join('');
   text.classList.remove('is-changing');
   void text.offsetWidth;
   text.textContent = list[safeIndex];
   text.classList.add('is-changing');
-  $$('#factDots span').forEach((dot, i) => dot.classList.toggle('is-active', i === safeIndex));
+  if (dots) $$('#factDots span').forEach((dot, i) => dot.classList.toggle('is-active', i === safeIndex));
 }
 
 function initFactTicker() {
   const text = $('#factText');
-  const dots = $('#factDots');
-  if (!text || !dots) return;
+  if (!text) return;
   state.factIndex = 0;
   renderFact(0, true);
   if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   setInterval(() => {
     renderFact((state.factIndex || 0) + 1);
   }, 4800);
-}
-
-function initCursorGlow() {
-  const glow = $('#cursorGlow');
-  if (!glow || !window.matchMedia('(pointer: fine)').matches) return;
-  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-  let x = -400, y = -400, tx = -400, ty = -400, running = false;
-  const tick = () => {
-    x += (tx - x) * 0.14;
-    y += (ty - y) * 0.14;
-    glow.style.transform = `translate3d(${x}px, ${y}px, 0)`;
-    if (Math.abs(tx - x) > 1 || Math.abs(ty - y) > 1) requestAnimationFrame(tick);
-    else running = false;
-  };
-  window.addEventListener('pointermove', (event) => {
-    tx = event.clientX;
-    ty = event.clientY;
-    if (!running) { running = true; requestAnimationFrame(tick); }
-  }, { passive: true });
 }
 
 /* ------------------------------------------------------------------------- */
@@ -1491,15 +1781,14 @@ async function boot() {
   initLanguage();
   renderSoundIcon();
   initFactTicker();
-  initCursorGlow();
   updateSetupPreview();
   $$('#limitChips .chip').forEach((chip) => chip.classList.toggle('selected', chip.dataset.value === state.limit));
   try {
     state.config = await api('/api/config');
-    setConnection(true, 'متصل بالسيرفر');
+    setConnection(true, t('connected'));
   } catch (_) {
-    setConnection(false, 'السيرفر غير متصل');
-    toast('تعذر الاتصال بالسيرفر. تأكد من تشغيل server.py', 'error');
+    setConnection(false, t('noServer'));
+    toast(t('bootError'), 'error');
   }
 
   const params = new URLSearchParams(location.search);

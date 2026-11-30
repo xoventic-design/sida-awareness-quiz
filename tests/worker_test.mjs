@@ -23,18 +23,26 @@ assert(health.status === 200 && health.data.realtime === false, 'health reports 
 
 const created = await call('/api/room', {
   method: 'POST',
-  body: { name: 'غرفة اختبار', maxPlayers: 4, hostPlays: true, hostName: 'المضيف' },
+  body: { name: 'غرفة اختبار', maxPlayers: 4, hostPlays: true, hostName: 'المضيف', lang: 'fr' },
 });
 assert(created.status === 200 && created.data.ok, 'room created');
 const { code, hostToken, playerId: hostId, token: hostPlayerToken, room } = created.data;
 assert(/^[A-Z0-9]{6}$/.test(code), `code format (${code})`);
+assert(room.lang === 'fr', 'host language stored on the room');
 assert(room.players.length === 1 && room.hostPlayerId === hostId, 'host is also a player');
 assert(typeof hostPlayerToken === 'string' && hostPlayerToken.length > 10, 'host player token returned');
 
 const joined = await call(`/api/room/${code}/join`, { method: 'POST', body: { name: 'لاعب ثان' } });
 assert(joined.status === 200 && joined.data.ok, 'second player joined');
+assert(joined.data.room.lang === 'fr', 'joined player receives the host language');
 assert(joined.data.room.players.length === 2, 'room has two players');
 const playerToken = joined.data.token;
+
+const arabicRoom = await call('/api/room', {
+  method: 'POST',
+  body: { name: 'غرفة عربية', maxPlayers: 2, hostPlays: false },
+});
+assert(arabicRoom.status === 200 && arabicRoom.data.room.lang === 'ar', 'language defaults to Arabic');
 
 const duplicate = await call(`/api/room/${code}/join`, { method: 'POST', body: { name: 'لاعب ثان' } });
 assert(duplicate.status === 409, 'duplicate name rejected');

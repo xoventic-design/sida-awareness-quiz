@@ -9,7 +9,7 @@
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Pacifico&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&family=Fraunces:opsz,wght@9..144,500;9..144,600&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="css/style.css" />
 </head>
 <body>
@@ -17,8 +17,8 @@
   <svg class="icon-sprite" aria-hidden="true" focusable="false">
     <defs>
       <symbol id="i-logo" viewBox="0 0 32 32">
-        <path d="M16 27.4 6.2 18.2C3.4 15.5 3.4 11.1 6.1 8.4c2.6-2.6 6.8-2.6 9.4 0l.5.5.5-.5c2.6-2.6 6.8-2.6 9.4 0 2.7 2.7 2.7 7.1 0 9.8L16 27.4Z" fill="var(--logo-heart, currentColor)"/>
-        <path d="M8.8 15.4h3.4l1.4-3.2 2.6 6.4 1.7-3.2h5.3" fill="none" stroke="var(--logo-pulse, #fff)" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M16 3.7c-5.2 2-7.2 7.3-3.4 11.4 2.2 2.3 3.4 3.8 3.4 3.8 2.3 3.9 5 7.7 7.2 10.6" fill="none" stroke="var(--logo-ribbon, currentColor)" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M16 3.7c5.2 2 7.2 7.3 3.4 11.4-2.2 2.3-3.4 3.8-3.4 3.8-2.3 3.9-5 7.7-7.2 10.6" fill="none" stroke="var(--logo-ribbon, currentColor)" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>
       </symbol>
       <symbol id="i-play" viewBox="0 0 24 24"><polygon points="6 3 20 12 6 21 6 3"/></symbol>
       <symbol id="i-user-plus" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="19" x2="19" y1="8" y2="14"/><line x1="22" x2="16" y1="11" y2="11"/></symbol>
@@ -58,12 +58,6 @@
     </defs>
   </svg>
 
-  <div class="ambient" aria-hidden="true">
-    <span class="ambient-glow ambient-glow-a"></span>
-    <span class="ambient-glow ambient-glow-b"></span>
-  </div>
-  <div class="cursor-glow" id="cursorGlow" aria-hidden="true"></div>
-
   <header class="topbar">
     <div class="brand" id="brandHome" role="button" tabindex="0" aria-label="الصفحة الرئيسية" data-i18n-aria="homeAria">
       <span class="brand-mark" aria-hidden="true">
@@ -80,7 +74,7 @@
       <button class="icon-btn" id="soundBtn" type="button" aria-label="تشغيل أو إيقاف الصوت" title="الصوت" data-i18n-aria="soundAria">
         <span id="soundIcon" class="icon-slot"></span>
       </button>
-      <button class="icon-btn" id="exitBtn" type="button" aria-label="العودة للقائمة" title="العودة للقائمة" hidden>
+      <button class="icon-btn" id="exitBtn" type="button" aria-label="العودة للقائمة" title="العودة للقائمة" data-i18n-aria="backToMenu" data-i18n-title="backToMenu" hidden>
         <svg class="icon"><use href="#i-arrow-right" /></svg>
       </button>
     </div>
@@ -91,12 +85,7 @@
     <section class="screen active" id="screen-menu" aria-labelledby="menuTitle">
       <div class="menu-layout">
         <div class="menu-copy reveal">
-          <div class="eyebrow"><span class="pulse-dot"></span> <span data-i18n="menuEyebrow">مسابقة توعية صحية مباشرة</span></div>
-          <div class="vitals-strip" aria-hidden="true">
-            <svg viewBox="0 0 600 44" preserveAspectRatio="none">
-              <path d="M0 22 H120 L128 22 L134 8 L142 36 L150 22 L190 22 L198 22 L205 12 L213 32 L220 22 L300 22 L308 22 L315 8 L323 36 L331 22 L370 22 L378 22 L385 12 L393 32 L400 22 L600 22" />
-            </svg>
-          </div>
+          <p class="eyebrow"><span class="pulse-dot" aria-hidden="true"></span> <span data-i18n="menuEyebrow">مسابقة توعية صحية مباشرة</span></p>
           <h1 id="menuTitle" class="hero-title"><span data-i18n="heroTitleA">التوعية</span> <span class="accent" data-i18n="heroTitleB">تبدأ بسؤال.</span></h1>
           <p class="hero-lead" data-i18n="heroLead">سبعة أسئلة قصيرة عن فيروس نقص المناعة. أنشئ غرفة، شارك الرمز، وتابع النتائج مباشرة.</p>
           <div class="hero-actions">
@@ -112,122 +101,76 @@
             </button>
           </div>
 
-          <div class="how-steps" aria-label="كيف تعمل المسابقة" data-i18n-aria="howAria">
-            <div class="how-step">
-              <span class="how-step-icon"><svg class="icon"><use href="#i-users" /></svg></span>
-              <div><strong data-i18n="step1">أنشئ غرفة</strong><small data-i18n="step1Sub">اسم وعدد لاعبين</small></div>
-            </div>
-            <span class="how-arrow"><svg class="icon"><use href="#i-arrow-left" /></svg></span>
-            <div class="how-step">
-              <span class="how-step-icon is-teal"><svg class="icon"><use href="#i-qr" /></svg></span>
-              <div><strong data-i18n="step2">شارك الرمز</strong><small data-i18n="step2Sub">أو كود QR</small></div>
-            </div>
-            <span class="how-arrow"><svg class="icon"><use href="#i-arrow-left" /></svg></span>
-            <div class="how-step">
-              <span class="how-step-icon is-heart"><svg class="icon"><use href="#i-trophy" /></svg></span>
-              <div><strong data-i18n="step3">العب واربح</strong><small data-i18n="step3Sub">نتائج مباشرة</small></div>
-            </div>
-          </div>
+          <ol class="hero-steps" aria-label="كيف تعمل المسابقة" data-i18n-aria="howAria">
+            <li><span class="step-num" aria-hidden="true">1</span><strong data-i18n="step1">أنشئ غرفة</strong></li>
+            <li><span class="step-num" aria-hidden="true">2</span><strong data-i18n="step2">شارك الرمز</strong></li>
+            <li><span class="step-num" aria-hidden="true">3</span><strong data-i18n="step3">العب واربح</strong></li>
+          </ol>
         </div>
 
-        <div class="menu-visual reveal delay-1">
-          <div class="visual-frame">
-            <img class="visual-photo" src="assets/hero-main.jpg" alt="شخص يحمل لافتة التوعية بالشريط الأحمر" width="1200" height="1050" decoding="async">
-            <div class="visual-shade"></div>
-
-            <div class="visual-top">
-              <span class="visual-pill"><svg class="icon"><use href="#i-heart" /></svg> <span data-i18n="visualPill">توعية صحية</span></span>
-              <span class="visual-live"><span class="pulse-dot"></span> <span data-i18n="visualLive">مسابقة مباشرة</span></span>
-            </div>
-
-            <div class="visual-heart" aria-hidden="true">
-              <span class="visual-heart-ring"></span>
-              <svg viewBox="0 0 32 32"><use href="#i-logo" /></svg>
-            </div>
-
-            <div class="visual-photo-card visual-card-one">
-              <img src="assets/hero-card-report.jpg" alt="بطاقة معلومات عن فيروس نقص المناعة" width="420" height="420" loading="lazy" decoding="async">
-            </div>
-            <div class="visual-photo-card visual-card-two">
-              <img src="assets/hero-card-ribbon.jpg" alt="مشاركة لافتة التوعية" width="420" height="420" loading="lazy" decoding="async">
-            </div>
-
-            <div class="visual-overlay">
-              <div class="visual-kicker" data-i18n="visualKicker">فيروس نقص المناعة البشرية</div>
-              <div class="visual-heading" data-i18n-html="visualHeading">اعرف.<br />احمِ.<br />شارك.</div>
-              <div class="visual-line"></div>
-              <div class="visual-facts">
-                <span data-i18n="visualFact1">٧ أسئلة</span><span data-i18n="visualFact2">نتائج فورية</span><span data-i18n="visualFact3">لعب جماعي</span>
-              </div>
-            </div>
-          </div>
-        </div>
+        <figure class="hero-media reveal delay-1">
+          <img class="hero-photo" src="assets/hero-main.jpg" alt="شخص يحمل لافتة التوعية بالشريط الأحمر" data-i18n-alt="heroAlt" width="1200" height="1050" decoding="async">
+          <figcaption class="hero-chip">
+            <span class="hero-chip-value" data-i18n="heroBadgeCount">٧ أسئلة</span>
+            <span class="hero-chip-label" data-i18n="heroBadgeTime">٥ دقائق للجميع</span>
+          </figcaption>
+        </figure>
       </div>
 
-      <div class="fact-ticker reveal delay-2" id="factTicker" aria-live="polite">
-        <span class="fact-ticker-icon"><svg class="icon"><use href="#i-info" /></svg></span>
-        <div class="fact-ticker-body">
-          <small data-i18n="factTitle">هل تعلم؟</small>
-          <strong id="factText">العلاج المضاد للفيروسات يحمي المناعة ويمنع انتقال الفيروس للآخرين.</strong>
-        </div>
-        <div class="fact-ticker-dots" id="factDots" aria-hidden="true"></div>
-      </div>
+      <p class="fact-line reveal delay-2" id="factTicker" aria-live="polite">
+        <span class="fact-line-label" data-i18n="factTitle">هل تعلم؟</span>
+        <strong id="factText">العلاج المضاد للفيروسات يحمي المناعة ويمنع انتقال الفيروس للآخرين.</strong>
+        <span class="fact-dots" id="factDots" aria-hidden="true"></span>
+      </p>
 
-      <div class="about-section reveal delay-2" aria-labelledby="aboutTitle">
+      <section class="about-section reveal delay-2" aria-labelledby="aboutTitle">
         <div class="about-head">
-          <div>
-            <div class="eyebrow" data-i18n="aboutEyebrow">معلومات أساسية</div>
-            <h2 id="aboutTitle" data-i18n="aboutTitle">ما هو فيروس نقص المناعة (SIDA)؟</h2>
-          </div>
-          <span class="about-head-icon"><svg class="icon"><use href="#i-heart" /></svg></span>
+          <p class="eyebrow" data-i18n="aboutEyebrow">معلومات أساسية</p>
+          <h2 id="aboutTitle" data-i18n="aboutTitle">ما هو فيروس نقص المناعة (SIDA)؟</h2>
+          <p class="about-lead" data-i18n="aboutLead">فيروس نقص المناعة البشرية (HIV) يهاجم خلايا المناعة في الجسم. بدون علاج قد يتطور إلى الإيدز (SIDA)، ومع العلاج المنتظم يعيش الشخص حياة طبيعية.</p>
         </div>
-        <p class="about-lead" data-i18n="aboutLead">فيروس نقص المناعة البشرية (HIV) يهاجم خلايا المناعة في الجسم. بدون علاج قد يتطور إلى الإيدز (SIDA)، ومع العلاج المنتظم يعيش الشخص حياة طبيعية.</p>
         <div class="about-grid">
           <article class="about-card">
-            <div class="about-photo-wrap">
-              <img class="about-photo" src="assets/about-transmission.jpg" alt="عينات دم لاختبار فيروس نقص المناعة" width="900" height="520" loading="lazy" decoding="async">
-              <span class="about-icon is-alert"><svg class="icon"><use href="#i-droplet" /></svg></span>
-            </div>
+            <span class="about-thumb">
+              <img src="assets/about-transmission.jpg" alt="عينات دم لاختبار فيروس نقص المناعة" data-i18n-alt="about1Alt" width="900" height="520" loading="lazy" decoding="async">
+            </span>
             <div class="about-card-body">
               <h3 data-i18n="about1Title">كيف ينتقل؟</h3>
               <p data-i18n="about1Text">عبر الدم أو العلاقات الجنسية غير المحمية أو أدوات الحقن المشتركة، ومن الأم إلى الطفل أثناء الحمل أو الولادة أو الرضاعة.</p>
             </div>
           </article>
           <article class="about-card">
-            <div class="about-photo-wrap">
-              <img class="about-photo" src="assets/about-safe.jpg" alt="أصدقاء يتبادلون المصافحة والعناق" width="900" height="520" loading="lazy" decoding="async">
-              <span class="about-icon is-safe"><svg class="icon"><use href="#i-ban" /></svg></span>
-            </div>
+            <span class="about-thumb">
+              <img src="assets/about-safe.jpg" alt="أصدقاء يتبادلون المصافحة والعناق" data-i18n-alt="about2Alt" width="900" height="520" loading="lazy" decoding="async">
+            </span>
             <div class="about-card-body">
               <h3 data-i18n="about2Title">كيف لا ينتقل؟</h3>
               <p data-i18n="about2Text">لا ينتقل بالمصافحة أو العناق أو مشاركة الطعام أو الهواء أو المراحيض أو لدغات البعوض.</p>
             </div>
           </article>
           <article class="about-card">
-            <div class="about-photo-wrap">
-              <img class="about-photo" src="assets/about-treatment.jpg" alt="أقراص علاج مضاد للفيروسات" width="900" height="520" loading="lazy" decoding="async">
-              <span class="about-icon is-teal"><svg class="icon"><use href="#i-pill" /></svg></span>
-            </div>
+            <span class="about-thumb">
+              <img src="assets/about-treatment.jpg" alt="أقراص علاج مضاد للفيروسات" data-i18n-alt="about3Alt" width="900" height="520" loading="lazy" decoding="async">
+            </span>
             <div class="about-card-body">
               <h3 data-i18n="about3Title">العلاج</h3>
               <p data-i18n="about3Text">العلاج المضاد للفيروسات يخفض الفيروس إلى مستوى غير قابل للكشف، ويحمي المناعة، ويمنع انتقاله للآخرين.</p>
             </div>
           </article>
           <article class="about-card">
-            <div class="about-photo-wrap">
-              <img class="about-photo" src="assets/about-stigma.jpg" alt="شخص يرتدي الشريط الأحمر للتوعية بدعم الآخرين" width="900" height="520" loading="lazy" decoding="async">
-              <span class="about-icon is-heart"><svg class="icon"><use href="#i-heart" /></svg></span>
-            </div>
+            <span class="about-thumb">
+              <img src="assets/about-stigma.jpg" alt="شخص يرتدي الشريط الأحمر للتوعية بدعم الآخرين" data-i18n-alt="about4Alt" width="900" height="520" loading="lazy" decoding="async">
+            </span>
             <div class="about-card-body">
               <h3 data-i18n="about4Title">الوصمة</h3>
               <p data-i18n="about4Text">الفحص والعلاج متاحان للجميع. الوصمة والكلام الجارح يؤذيان أكثر مما يؤذي الفيروس.</p>
             </div>
           </article>
         </div>
-      </div>
+      </section>
 
       <footer class="site-footer reveal delay-2" aria-label="معلومات الموقع" data-i18n-aria="footerAria">
-        <div class="footer-grid">
+        <div class="footer-top">
           <div class="footer-brand">
             <span class="footer-logo" aria-hidden="true"><svg class="icon"><use href="#i-logo" /></svg></span>
             <div>
@@ -237,16 +180,10 @@
           </div>
 
           <nav class="footer-nav" aria-label="روابط سريعة" data-i18n-aria="footerNavTitle">
-            <strong data-i18n="footerNavTitle">روابط سريعة</strong>
             <button type="button" id="footerHostBtn" data-i18n="hostAction">استضافة غرفة</button>
             <button type="button" id="footerJoinBtn" data-i18n="joinAction">الانضمام لغرفة</button>
             <a href="#aboutTitle" data-i18n="footerNavAbout">عن التوعية</a>
           </nav>
-
-          <div class="footer-message">
-            <strong data-i18n="footerMsgTitle">رسالة توعوية</strong>
-            <p data-i18n="footerMsgText">الفحص المبكر والعلاج المنتظم يحميان صحتك وصحة من تحب. لا تتردد في طلب المعلومة من المصادر الصحية الموثوقة.</p>
-          </div>
         </div>
         <div class="footer-bottom">
           <span data-i18n="footerRights">© 2026 تحدي التوعية — جميع الحقوق محفوظة</span>
@@ -260,73 +197,73 @@
       <div class="panel-wrap narrow reveal">
         <div class="panel-head">
           <div>
-            <div class="eyebrow">إعداد الغرفة</div>
-            <h2 id="createTitle">جهّز غرفتك</h2>
-            <p>اختر اسم الغرفة ودورك وعدد اللاعبين ومدة السؤال.</p>
+            <div class="eyebrow" data-i18n="createEyebrow">إعداد الغرفة</div>
+            <h2 id="createTitle" data-i18n="createTitle">جهّز غرفتك</h2>
+            <p data-i18n="createLead">اختر اسم الغرفة ودورك وعدد اللاعبين ومدة السؤال.</p>
           </div>
           <span class="head-icon"><svg class="icon"><use href="#i-users" /></svg></span>
         </div>
 
         <div class="form-card">
           <label class="field">
-            <span class="field-label">اسم الغرفة</span>
-            <input id="roomName" type="text" maxlength="60" placeholder="مثال: فريق التوعية 1" autocomplete="off" />
+            <span class="field-label" data-i18n="roomNameLabel">اسم الغرفة</span>
+            <input id="roomName" type="text" maxlength="60" placeholder="مثال: فريق التوعية 1" data-i18n-placeholder="roomNamePlaceholder" autocomplete="off" />
           </label>
 
           <div class="field">
-            <span class="field-label">دور المضيف</span>
-            <div class="mode-row" id="hostMode" role="group" aria-label="دور المضيف">
+            <span class="field-label" data-i18n="hostRoleLabel">دور المضيف</span>
+            <div class="mode-row" id="hostMode" role="group" aria-label="دور المضيف" data-i18n-aria="hostRoleLabel">
               <button type="button" class="mode-card selected" data-host-plays="no">
                 <span class="mode-icon"><svg class="icon"><use href="#i-shield" /></svg></span>
-                <span class="mode-copy"><strong>مضيف فقط</strong><small>يدير الأسئلة والنتائج</small></span>
+                <span class="mode-copy"><strong data-i18n="hostOnly">مضيف فقط</strong><small data-i18n="hostOnlySub">يدير الأسئلة والنتائج</small></span>
               </button>
               <button type="button" class="mode-card" data-host-plays="yes">
                 <span class="mode-icon is-teal"><svg class="icon"><use href="#i-users" /></svg></span>
-                <span class="mode-copy"><strong>مضيف ولاعب</strong><small>تشارك وتنافس مع البقية</small></span>
+                <span class="mode-copy"><strong data-i18n="hostPlays">مضيف ولاعب</strong><small data-i18n="hostPlaysSub">تشارك وتنافس مع البقية</small></span>
               </button>
             </div>
             <label class="field host-name-field" id="hostNameField" hidden>
-              <span class="field-label">اسمك كلاعب</span>
-              <input id="hostName" type="text" maxlength="24" placeholder="المضيف" autocomplete="off" />
+              <span class="field-label" data-i18n="hostNameLabel">اسمك كلاعب</span>
+              <input id="hostName" type="text" maxlength="24" placeholder="المضيف" data-i18n-placeholder="hostNamePlaceholder" autocomplete="off" />
             </label>
           </div>
 
           <div class="field">
-            <span class="field-label">عدد اللاعبين</span>
-            <div class="chip-row" id="limitChips" role="group" aria-label="عدد اللاعبين">
+            <span class="field-label" data-i18n="playerCountLabel">عدد اللاعبين</span>
+            <div class="chip-row" id="limitChips" role="group" aria-label="عدد اللاعبين" data-i18n-aria="playerCountLabel">
               <button type="button" class="chip" data-value="2">2</button>
               <button type="button" class="chip" data-value="4">4</button>
               <button type="button" class="chip" data-value="8">8</button>
               <button type="button" class="chip" data-value="16">16</button>
-              <button type="button" class="chip" data-value="unlimited">غير محدود ∞</button>
+              <button type="button" class="chip" data-value="unlimited" data-i18n="unlimited">غير محدود ∞</button>
             </div>
           </div>
 
           <div class="field">
-            <span class="field-label">مدة المسابقة <small class="field-note">وقت واحد للإجابة عن الأسئلة السبعة</small></span>
-            <div class="duration-note"><svg class="icon"><use href="#i-clock" /></svg> 5 دقائق للإجابة عن جميع الأسئلة</div>
+            <span class="field-label"><span data-i18n="durationLabel">مدة المسابقة</span> <small class="field-note" data-i18n="durationNote">وقت واحد للإجابة عن الأسئلة السبعة</small></span>
+            <div class="duration-note"><svg class="icon"><use href="#i-clock" /></svg> <span data-i18n="durationValue">5 دقائق للإجابة عن جميع الأسئلة</span></div>
           </div>
 
           <div class="setup-preview" id="setupPreview">
             <div class="setup-preview-head">
               <span class="setup-preview-icon"><svg class="icon"><use href="#i-check-circle" /></svg></span>
               <div>
-                <strong>لمحة عن إعداداتك</strong>
+                <strong data-i18n="setupPreviewTitle">لمحة عن إعداداتك</strong>
                 <small id="setupReady">اكتب اسم الغرفة لإتمام الإعداد</small>
               </div>
             </div>
             <div class="setup-stats">
               <div class="setup-stat">
                 <span class="setup-stat-icon"><svg class="icon"><use href="#i-shield" /></svg></span>
-                <small>دورك</small><strong id="setupRole">مضيف فقط</strong>
+                <small data-i18n="setupRoleLabel">دورك</small><strong id="setupRole">مضيف فقط</strong>
               </div>
               <div class="setup-stat">
                 <span class="setup-stat-icon"><svg class="icon"><use href="#i-users" /></svg></span>
-                <small>اللاعبون</small><strong id="setupPlayers">غير محدود</strong>
+                <small data-i18n="setupPlayersLabel">اللاعبون</small><strong id="setupPlayers">غير محدود</strong>
               </div>
               <div class="setup-stat">
                 <span class="setup-stat-icon"><svg class="icon"><use href="#i-clock" /></svg></span>
-                <small>مدة المسابقة</small><strong id="setupTime">5 دقائق</strong>
+                <small data-i18n="setupTimeLabel">مدة المسابقة</small><strong id="setupTime">5 دقائق</strong>
               </div>
             </div>
             <div class="setup-meter"><span id="setupMeterFill"></span></div>
@@ -334,10 +271,10 @@
 
           <div class="form-actions">
             <button type="button" class="ghost-btn" id="createBack">
-              <svg class="icon"><use href="#i-arrow-right" /></svg> رجوع
+              <svg class="icon"><use href="#i-arrow-right" /></svg> <span data-i18n="back">رجوع</span>
             </button>
             <button type="button" class="primary-btn" id="createBtn">
-              إنشاء الغرفة <svg class="icon"><use href="#i-arrow-left" /></svg>
+              <span data-i18n="createAction">إنشاء الغرفة</span> <svg class="icon"><use href="#i-arrow-left" /></svg>
             </button>
           </div>
         </div>
@@ -349,9 +286,9 @@
       <div class="panel-wrap narrow reveal">
         <div class="panel-head">
           <div>
-            <div class="eyebrow">الدخول إلى غرفة</div>
-            <h2 id="joinTitle">انضم إلى الغرفة</h2>
-            <p>أدخل الرمز الذي شاركه المضيف.</p>
+            <div class="eyebrow" data-i18n="joinEyebrow">الدخول إلى غرفة</div>
+            <h2 id="joinTitle" data-i18n="joinTitle">انضم إلى الغرفة</h2>
+            <p data-i18n="joinLead">أدخل الرمز الذي شاركه المضيف.</p>
           </div>
           <span class="head-icon is-teal"><svg class="icon"><use href="#i-user-plus" /></svg></span>
         </div>
@@ -359,28 +296,28 @@
         <div class="join-banner">
           <img src="assets/about-safe.jpg" alt="" aria-hidden="true" width="900" height="520" />
           <span></span>
-          <div><svg class="icon"><use href="#i-users" /></svg> توعية تلعبها مع أصدقائك</div>
+          <div><svg class="icon"><use href="#i-users" /></svg> <span data-i18n="joinBanner">توعية تلعبها مع أصدقائك</span></div>
         </div>
 
         <div class="form-card">
           <label class="field">
-            <span class="field-label">رمز الغرفة</span>
+            <span class="field-label" data-i18n="roomCodeLabel">رمز الغرفة</span>
             <input id="joinCode" class="code-input" type="text" maxlength="6" placeholder="ABC123" autocomplete="off" spellcheck="false" />
           </label>
           <label class="field">
-            <span class="field-label">اسمك في المسابقة</span>
-            <input id="joinName" type="text" maxlength="24" placeholder="اكتب اسمك" autocomplete="off" />
+            <span class="field-label" data-i18n="joinNameLabel">اسمك في المسابقة</span>
+            <input id="joinName" type="text" maxlength="24" placeholder="اكتب اسمك" data-i18n-placeholder="joinNamePlaceholder" autocomplete="off" />
           </label>
           <div class="join-preview" id="joinPreview" hidden></div>
           <div class="form-actions">
             <button type="button" class="ghost-btn" id="joinBack">
-              <svg class="icon"><use href="#i-arrow-right" /></svg> رجوع
+              <svg class="icon"><use href="#i-arrow-right" /></svg> <span data-i18n="back">رجوع</span>
             </button>
             <button type="button" class="primary-btn" id="joinBtn">
-              دخول الغرفة <svg class="icon"><use href="#i-arrow-left" /></svg>
+              <span data-i18n="joinActionBtn">دخول الغرفة</span> <svg class="icon"><use href="#i-arrow-left" /></svg>
             </button>
           </div>
-          <p class="form-hint"><svg class="icon"><use href="#i-info" /></svg> إذا فتحت الرابط من هاتفك، سيُملأ الرمز تلقائيًا.</p>
+          <p class="form-hint"><svg class="icon"><use href="#i-info" /></svg> <span data-i18n="joinHint">إذا فتحت الرابط من هاتفك، سيُملأ الرمز تلقائيًا.</span></p>
         </div>
       </div>
     </section>
@@ -391,8 +328,8 @@
         <div class="panel-wrap reveal">
           <div class="panel-head compact">
             <div>
-              <div class="eyebrow">غرفة الانتظار <span class="live-tag"><span class="live-dot"></span> مباشر</span></div>
-              <h2 id="lobbyTitle">في انتظار اللاعبين</h2>
+              <div class="eyebrow"><span data-i18n="lobbyEyebrow">غرفة الانتظار</span> <span class="live-tag"><span class="live-dot"></span> <span data-i18n="liveTag">مباشر</span></span></div>
+              <h2 id="lobbyTitle" data-i18n="lobbyTitle">في انتظار اللاعبين</h2>
               <p class="room-name-line" id="lobbyRoomName"></p>
             </div>
           </div>
@@ -401,53 +338,53 @@
             <img src="assets/hero-card-ribbon.jpg" alt="" aria-hidden="true" width="420" height="420" />
             <span class="lobby-banner-shade"></span>
             <div class="lobby-banner-copy">
-              <span><svg class="icon"><use href="#i-heart" /></svg> توعية تبدأ من هنا</span>
-              <strong>شارك الرمز وابدأوا معًا</strong>
+              <span><svg class="icon"><use href="#i-heart" /></svg> <span data-i18n="lobbyBannerKicker">توعية تبدأ من هنا</span></span>
+              <strong data-i18n="lobbyBannerTitle">شارك الرمز وابدأوا معًا</strong>
             </div>
           </div>
 
           <div class="lobby-grid">
             <div class="qr-card">
               <div class="qr-card-head">
-                <span><svg class="icon"><use href="#i-qr" /></svg> امسح للانضمام</span>
-                <small>يفتح الرابط مع رمز الغرفة</small>
+                <span><svg class="icon"><use href="#i-qr" /></svg> <span data-i18n="qrScan">امسح للانضمام</span></span>
+                <small data-i18n="qrScanSub">يفتح الرابط مع رمز الغرفة</small>
               </div>
-              <div class="qr-frame" id="qrFrame"><div class="qr-loading">جارٍ إنشاء الرمز…</div></div>
+              <div class="qr-frame" id="qrFrame"><div class="qr-loading" data-i18n="qrLoading">جارٍ إنشاء الرمز…</div></div>
               <div class="room-code-box">
-                <span>رمز الغرفة</span>
+                <span data-i18n="roomCodeLabel">رمز الغرفة</span>
                 <strong id="lobbyCode">------</strong>
-                <button type="button" class="copy-btn" id="copyCodeBtn" title="نسخ الرمز" aria-label="نسخ رمز الغرفة">
+                <button type="button" class="copy-btn" id="copyCodeBtn" title="نسخ الرمز" aria-label="نسخ رمز الغرفة" data-i18n-aria="copyCodeAria" data-i18n-title="copyCodeAria">
                   <svg class="icon"><use href="#i-copy" /></svg>
                 </button>
               </div>
               <div class="qr-actions">
                 <button type="button" class="small-btn" id="copyLinkBtn">
-                  <svg class="icon"><use href="#i-link" /></svg> نسخ رابط الدعوة
+                  <svg class="icon"><use href="#i-link" /></svg> <span data-i18n="copyInviteLink">نسخ رابط الدعوة</span>
                 </button>
                 <button type="button" class="small-btn" id="downloadQrBtn">
-                  <svg class="icon"><use href="#i-download" /></svg> تنزيل QR
+                  <svg class="icon"><use href="#i-download" /></svg> <span data-i18n="downloadQr">تنزيل QR</span>
                 </button>
               </div>
               <label class="url-editor">
-                <span>رابط المشاركة</span>
+                <span data-i18n="shareLinkLabel">رابط المشاركة</span>
                 <input id="shareUrlInput" type="url" dir="ltr" spellcheck="false" />
               </label>
             </div>
 
             <div class="players-card">
               <div class="players-head">
-                <div><strong>اللاعبون</strong><span id="playerCount">0 / 0</span></div>
+                <div><strong data-i18n="playersLabel">اللاعبون</strong><span id="playerCount">0 / 0</span></div>
                 <div class="waiting-wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
               </div>
               <div class="player-list" id="playerList"></div>
               <div class="lobby-controls" id="lobbyControls">
                 <button type="button" class="primary-btn block" id="startBtn" disabled>
-                  ابدأ المسابقة <svg class="icon"><use href="#i-play" /></svg>
+                  <span data-i18n="startAction">ابدأ المسابقة</span> <svg class="icon"><use href="#i-play" /></svg>
                 </button>
                 <p class="lock-note" id="startNote">لا يمكن البدء حتى ينضم لاعب واحد على الأقل.</p>
               </div>
               <div class="spectator-note" id="spectatorNote" hidden>
-                <span class="spinner"></span> أنت في الغرفة. انتظر حتى يبدأ المضيف…
+                <span class="spinner"></span> <span data-i18n="spectatorNote">أنت في الغرفة. انتظر حتى يبدأ المضيف…</span>
               </div>
             </div>
           </div>
@@ -463,7 +400,7 @@
             <span class="question-counter"><span id="qCounterLabel">أجبت</span> <strong id="qIndex">0</strong> <span>/</span> <strong id="qTotal">7</strong></span>
             <span class="game-room" id="qRoomName"></span>
           </div>
-          <div class="timer-wrap" id="quizTimer" aria-label="الوقت المتبقي للمسابقة">
+          <div class="timer-wrap" id="quizTimer" aria-label="الوقت المتبقي للمسابقة" data-i18n-aria="timerAria">
             <span class="timer-halo" aria-hidden="true"></span>
             <span class="timer-ticks" aria-hidden="true"></span>
             <svg class="timer-svg" viewBox="0 0 120 120" aria-hidden="true">
@@ -477,7 +414,7 @@
               <circle class="timer-track" cx="60" cy="60" r="52" />
               <circle class="timer-progress" id="timerProgress" cx="60" cy="60" r="52" />
             </svg>
-            <div class="timer-number"><strong id="timerText">5:00</strong><small>الوقت المتبقي</small></div>
+            <div class="timer-number"><strong id="timerText">5:00</strong><small data-i18n="timeRemaining">الوقت المتبقي</small></div>
             <span class="timer-spark" aria-hidden="true"></span>
           </div>
         </div>
@@ -494,7 +431,7 @@
 
         <div class="host-progress-panel" id="hostProgressPanel" hidden>
           <div class="host-progress-head">
-            <div><strong>متابعة اللاعبين</strong><small>تُحدَّث تلقائيًا</small></div>
+            <div><strong data-i18n="hostProgressTitle">متابعة اللاعبين</strong><small data-i18n="hostProgressSub">تُحدَّث تلقائيًا</small></div>
             <span id="answeredCount">0 من 0</span>
           </div>
           <div class="meter-track"><div class="meter-fill" id="answeredMeter"></div></div>
@@ -506,7 +443,7 @@
         <div class="game-bottom">
           <div class="answer-status" id="answerStatus" aria-live="polite"></div>
           <button type="button" class="primary-btn submit-quiz-btn" id="submitAnswersBtn" disabled>
-            إرسال الإجابات <svg class="icon"><use href="#i-check-circle" /></svg>
+            <span data-i18n="submitAnswers">إرسال الإجابات</span> <svg class="icon"><use href="#i-check-circle" /></svg>
           </button>
         </div>
       </div>
@@ -520,8 +457,8 @@
           <span></span>
         </div>
         <div class="final-head">
-          <div class="eyebrow">انتهت المسابقة <span class="sep">/</span> النتائج النهائية</div>
-          <h2 id="finalTitle">أبطال التوعية</h2>
+          <div class="eyebrow"><span data-i18n="finalEyebrow">انتهت المسابقة</span> <span class="sep">/</span> <span data-i18n="finalEyebrowB">النتائج النهائية</span></div>
+          <h2 id="finalTitle" data-i18n="finalTitle">أبطال التوعية</h2>
           <p id="finalRoomName">—</p>
           <div class="vitals-strip is-final" aria-hidden="true">
             <svg viewBox="0 0 600 44" preserveAspectRatio="none">
@@ -535,24 +472,24 @@
         <div class="podium" id="podium"></div>
 
         <div class="answer-review" id="answerReview">
-          <div class="final-rest-head"><strong>مراجعة الإجابات</strong><span>الإجابة الصحيحة لكل سؤال</span></div>
+          <div class="final-rest-head"><strong data-i18n="reviewTitle">مراجعة الإجابات</strong><span data-i18n="reviewSub">الإجابة الصحيحة لكل سؤال</span></div>
           <div class="answer-review-list" id="reviewList"></div>
         </div>
 
         <div class="final-rest-wrap">
-          <div class="final-rest-head"><strong>بقية اللاعبين</strong><span>المركز الرابع فما بعد</span></div>
+          <div class="final-rest-head"><strong data-i18n="restTitle">بقية اللاعبين</strong><span data-i18n="restSub">المركز الرابع فما بعد</span></div>
           <div class="final-rest" id="restList"></div>
         </div>
 
         <div class="final-actions">
           <button type="button" class="ghost-btn" id="copyResultBtn">
-            <svg class="icon"><use href="#i-copy" /></svg> نسخ النتيجة
+            <svg class="icon"><use href="#i-copy" /></svg> <span data-i18n="copyResult">نسخ النتيجة</span>
           </button>
           <button type="button" class="ghost-btn" id="finalHomeBtn">
-            <svg class="icon"><use href="#i-home" /></svg> العودة للقائمة
+            <svg class="icon"><use href="#i-home" /></svg> <span data-i18n="backToMenu">العودة للقائمة</span>
           </button>
           <button type="button" class="primary-btn" id="newRoomBtn">
-            غرفة جديدة <svg class="icon"><use href="#i-refresh" /></svg>
+            <span data-i18n="newRoom">غرفة جديدة</span> <svg class="icon"><use href="#i-refresh" /></svg>
           </button>
         </div>
       </div>
