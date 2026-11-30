@@ -6,6 +6,8 @@ import urllib.error
 import urllib.request
 
 BASE = "http://127.0.0.1:3000"
+CORRECT = ["C", "C", "A", "C", "A", "A", "B"]
+WRONG = ["A", "D", "D", "A", "B", "B", "A"]
 
 
 def call(path, method="GET", body=None):
@@ -29,6 +31,17 @@ def check(label, condition):
         raise SystemExit(1)
 
 
+def answer_all(code, keys, token=None, host=None):
+    for index, key in enumerate(keys):
+        body = {"questionIndex": index, "answer": key}
+        if token:
+            body["token"] = token
+        if host:
+            body["hostToken"] = host
+        status, payload = call(f"/api/room/{code}/answer", "POST", body)
+        check(f"answer {index + 1} stored", status == 200)
+
+
 def main():
     status, health = call("/api/health")
     check("health endpoint", status == 200 and health["questionCount"] == 7)
@@ -38,18 +51,18 @@ def main():
     with urllib.request.urlopen(BASE + "/", timeout=5) as response:
         html = response.read().decode()
     check("single page includes all screens", all(f"screen-{name}" in html for name in
-          ["menu", "create", "join", "lobby", "question", "reveal", "final"]))
+          ["menu", "create", "join", "lobby", "question", "final"]))
 
     status, created = call("/api/room", "POST", {
         "name": "اختبار التوعية",
         "maxPlayers": 2,
-        "questionSeconds": [15] * 7,
     })
     check("room created", status == 200 and created["ok"])
     code = created["code"]
     host = created["hostToken"]
     check("host token returned", len(host) > 10)
     check("six character code", len(code) == 6 and code.isalnum())
+    check("five minute window configured", created["room"]["durationSeconds"] == 300)
 
     status, no_start = call(f"/api/room/{code}/start", "POST", {"hostToken": host})
     check("cannot start without players", status == 409)
@@ -57,46 +70,49 @@ def main():
     status, joined = call(f"/api/room/{code}/join", "POST", {"name": "علي"})
     check("first player joined", status == 200 and joined["ok"])
     p1 = joined["token"]
+    p1_id = joined["playerId"]
     status, joined2 = call(f"/api/room/{code}/join", "POST", {"name": "سارة"})
     check("second player joined", status == 200)
     p2 = joined2["token"]
+    p2_id = joined2["playerId"]
     status, full = call(f"/api/room/{code}/join", "POST", {"name": "ثالث"})
     check("capacity enforced", status == 409)
 
     status, started = call(f"/api/room/{code}/start", "POST", {"hostToken": host})
-    check("host started game", status == 200 and started["room"]["status"] == "playing")
-    check("correct answers hidden before reveal", "correctKeys" not in started["room"])
+    room = started["room"]
+    check("host started game", status == 200 and room["status"] == "playing")
+    check("one shared deadline", 280 <= room["deadline"] - room["serverNow"] <= 300)
+    check("correct answers hidden before finish", "correctKeys" not in room)
 
-    status, answered = call(f"/api/room/{code}/answer", "POST", {
-        "token": p1, "questionIndex": 0, "answer": "C",
-    })
-    check("correct answer accepted", status == 200)
-    status, duplicate = call(f"/api/room/{code}/answer", "POST", {
-        "token": p1, "questionIndex": 0, "answer": "D",
-    })
-    check("duplicate answer rejected", status == 409)
-    status, answered2 = call(f"/api/room/{code}/answer", "POST", {
-        "token": p2, "questionIndex": 0, "answer": "B",
-    })
-    check("wrong answer accepted", status == 200)
+    answer_all(code, CORRECT, token=p1)
+    answer_all(code, WRONG, token=p2)
 
-    status, revealed = call(f"/api/room/{code}/reveal", "POST", {"hostToken": host})
-    check("host revealed result", status == 200 and revealed["room"]["status"] == "revealed")
-    check("correct keys revealed", revealed["room"]["correctKeys"] == ["C", "D"])
-    scores = {p["name"]: p["score"] for p in revealed["room"]["players"]}
-    check("correct player scored +1", scores["علي"] == 1)
+    status, partial = call(f"/api/room/{code}")
+    room = partial["room"]
+    check("game keeps running until everyone submits", room["status"] == "playing")
+    check("all seven answers counted for first player",
+          next(p for p in room["players"] if p["id"] == p1_id)["answeredCount"] == 7)
+    check("answers stay hidden while playing",
+          all("answers" not in p for p in room["players"]))
+
+    status, submitted = call(f"/api/room/{code}/submit", "POST", {"token": p1})
+    check("first player submitted", status == 200)
+    check("room waits for second player", submitted["room"]["status"] == "playing")
+    check("first player marked complete",
+          next(p for p in submitted["room"]["players"] if p["id"] == p1_id)["completed"] is True)
+
+    status, submitted2 = call(f"/api/room/{code}/submit", "POST", {"token": p2})
+    check("last player submission finishes room", status == 200 and submitted2["room"]["status"] == "finished")
+    scores = {p["name"]: p["score"] for p in submitted2["room"]["players"]}
+    check("correct player scored 7", scores["علي"] == 7)
     check("wrong player scored 0", scores["سارة"] == 0)
-    check("choice hidden for other questions", all("choice" in p for p in revealed["room"]["players"]))
+    check("correct keys revealed after finish", submitted2["room"]["correctKeys"][0] == ["C", "D"])
+    check("answers revealed after finish",
+          all("answers" in p for p in submitted2["room"]["players"]))
+    check("deadline cleared", submitted2["room"]["deadline"] is None)
 
-    for index in range(1, 7):
-        status, _ = call(f"/api/room/{code}/next", "POST", {"hostToken": host})
-        check(f"advanced to question {index + 1}", status == 200)
-        call(f"/api/room/{code}/reveal", "POST", {"hostToken": host})
-
-    status, finished = call(f"/api/room/{code}/next", "POST", {"hostToken": host})
-    check("game finished after question 7", status == 200 and finished["room"]["status"] == "finished")
-    check("history has all seven questions", len(finished["room"]["history"]) == 7)
-
+    status, duplicate = call(f"/api/room/{code}/submit", "POST", {"token": p1})
+    check("duplicate submission rejected", status == 409)
     status, late_join = call(f"/api/room/{code}/join", "POST", {"name": "متأخر"})
     check("cannot join finished game", status == 409)
 
@@ -104,7 +120,6 @@ def main():
     status, host_room = call("/api/room", "POST", {
         "name": "غرفة المضيف اللاعب",
         "maxPlayers": "4",
-        "questionSeconds": [20] * 7,
         "hostPlays": True,
         "hostName": "المضيف اللاعب",
     })
@@ -117,17 +132,13 @@ def main():
     status, started = call(f"/api/room/{host_code}/start", "POST", {"hostToken": host_room["hostToken"]})
     check("host-player game started", status == 200 and started["room"]["status"] == "playing")
 
-    status, answered = call(f"/api/room/{host_code}/answer", "POST", {
+    answer_all(host_code, CORRECT, host=host_room["hostToken"])
+    status, host_submitted = call(f"/api/room/{host_code}/submit", "POST", {
         "hostToken": host_room["hostToken"],
-        "questionIndex": 0,
-        "answer": "C",
     })
-    check("host answers with host token", status == 200)
-    check("host answer recorded", answered["room"]["players"][0]["answered"] is True)
-
-    status, revealed = call(f"/api/room/{host_code}/reveal", "POST", {"hostToken": host_room["hostToken"]})
-    check("host-player reveal works", status == 200 and revealed["room"]["status"] == "revealed")
-    check("host player scored", revealed["room"]["players"][0]["score"] == 1)
+    check("host-player submission finishes room",
+          status == 200 and host_submitted["room"]["status"] == "finished")
+    check("host player scored", host_submitted["room"]["players"][0]["score"] == 7)
 
     print("\nAll smoke tests passed.")
 

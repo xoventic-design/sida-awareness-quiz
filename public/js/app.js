@@ -26,14 +26,17 @@ const state = {
   sound: store.get('sida:sound') !== 'off',
   limit: 'unlimited',
   hostPlays: false,
-  timeValues: Array(QUESTION_COUNT).fill(20),
-  selectedAnswer: null,
+  answers: {},
+  draftLoadedFor: null,
+  quizBuiltFor: null,
+  submitted: false,
   renderedQuestion: -1,
   renderedScreen: '',
   lobbySignature: '',
   clockOffset: 0,
   timerId: null,
   expired: false,
+  factIndex: 0,
   source: null,
   audio: null,
   toastCount: 0,
@@ -43,11 +46,136 @@ const state = {
   streamWatchdog: null,
   pollTimer: null,
   verifyingRoom: false,
+  lang: store.get('sida:lang') === 'fr' ? 'fr' : 'ar',
 };
 
 const OPTION_LETTERS = ['A', 'B', 'C', 'D'];
 const AVATAR_COLORS = ['#b4232a', '#1f6f64', '#a8720c', '#8e5a9e', '#c25a4a', '#2f7d8a', '#9c6b3f', '#6b7f3a'];
 const TITLES = ['بطل التوعية الصحية', 'سفير الوقاية', 'نجم التثقيف الصحي'];
+
+/* ------------------------------------------------------------------------- */
+/* Home language (Arabic / French)                                           */
+/* ------------------------------------------------------------------------- */
+const LANG_FR = {
+  homeAria: 'Accueil',
+  brand: 'Défi Prévention',
+  brandSub: 'Quiz santé',
+  menuEyebrow: 'Quiz de sensibilisation en direct',
+  heroTitleA: 'La prévention',
+  heroTitleB: 'commence par une question.',
+  heroLead: 'Sept questions courtes sur le VIH. Créez une salle, partagez le code et suivez les résultats en direct.',
+  hostAction: 'Créer une salle',
+  hostActionSub: 'Créez votre salle et pilotez le quiz',
+  joinAction: 'Rejoindre une salle',
+  joinActionSub: 'Saisissez le code ou scannez le QR',
+  step1: 'Créez une salle',
+  step1Sub: 'Nom et nombre de joueurs',
+  step2: 'Partagez le code',
+  step2Sub: 'ou le QR code',
+  step3: 'Jouez et gagnez',
+  step3Sub: 'Résultats en direct',
+  visualPill: 'Sensibilisation santé',
+  visualLive: 'Quiz en direct',
+  visualKicker: 'Virus de l’immunodéficience humaine',
+  visualHeading: 'Savoir.<br />Protéger.<br />Partager.',
+  visualFact1: '7 questions',
+  visualFact2: 'Résultats instantanés',
+  visualFact3: 'Multijoueur',
+  factTitle: 'Le saviez-vous ?',
+  aboutEyebrow: 'L’essentiel',
+  aboutTitle: 'Qu’est-ce que le VIH (SIDA) ?',
+  aboutLead: 'Le VIH attaque les cellules immunitaires du corps. Sans traitement, il peut évoluer vers le SIDA ; avec un traitement régulier, une personne séropositive vit normalement.',
+  about1Title: 'Comment se transmet-il ?',
+  about1Text: 'Par le sang, des rapports non protégés ou le partage de seringues, et de la mère à l’enfant pendant la grossesse, l’accouchement ou l’allaitement.',
+  about2Title: 'Comment ne se transmet-il pas ?',
+  about2Text: 'Il ne se transmet pas par une poignée de main, un câlin, le partage de nourriture, l’air, les toilettes ou les piqûres de moustiques.',
+  about3Title: 'Le traitement',
+  about3Text: 'Le traitement antirétroviral rend la charge virale indétectable, protège l’immunité et empêche la transmission à autrui.',
+  about4Title: 'La stigmatisation',
+  about4Text: 'Le dépistage et le traitement sont accessibles à tous. La stigmatisation et les paroles blessantes font plus de mal que le virus.',
+  footerBrand: 'Défi Prévention',
+  footerAbout: 'Un quiz interactif pour mieux faire connaître le VIH (SIDA), dans le cadre d’une initiative de sensibilisation ouverte à tous.',
+  footerNavTitle: 'Liens rapides',
+  footerNavAbout: 'En savoir plus',
+  footerMsgTitle: 'Message de prévention',
+  footerMsgText: 'Le dépistage précoce et un traitement régulier protègent votre santé et celle de vos proches. Renseignez-vous auprès de sources médicales fiables.',
+  footerRights: '© 2026 Défi Prévention — Tous droits réservés',
+  footerDisclaimer: 'Contenu de sensibilisation — ne remplace pas un avis médical',
+  soundAria: 'Activer ou couper le son',
+  footerAria: 'Informations du site',
+  howAria: 'Comment fonctionne le quiz',
+  fact1: 'Le traitement antirétroviral protège l’immunité et empêche la transmission à autrui.',
+  fact2: 'Le virus ne se transmet pas par une poignée de main, un câlin ou le partage de nourriture.',
+  fact3: 'Un dépistage précoce permet de commencer le traitement au bon moment.',
+  fact4: 'Le ruban rouge est le symbole international de solidarité avec les personnes séropositives.',
+};
+
+const LANG_TITLES = {
+  ar: 'تحدي التوعية | مسابقة صحية مباشرة',
+  fr: 'Défi Prévention | Quiz santé en direct',
+};
+
+const LANG_DESCRIPTIONS = {
+  ar: 'مسابقة توعية صحية مباشرة حول فيروس نقص المناعة: أنشئ غرفة، شارك رمز QR، وتنافس في سبعة أسئلة.',
+  fr: 'Quiz de sensibilisation en direct sur le VIH : créez une salle, partagez un QR code et répondez à sept questions.',
+};
+
+function currentLang() {
+  return state.lang === 'fr' ? 'fr' : 'ar';
+}
+
+function applyLanguage(lang) {
+  state.lang = lang === 'fr' ? 'fr' : 'ar';
+  store.set('sida:lang', state.lang);
+  const fr = state.lang === 'fr';
+
+  $$('[data-i18n]').forEach((node) => {
+    const key = node.dataset.i18n;
+    if (node.dataset.i18nAr === undefined) node.dataset.i18nAr = node.textContent;
+    node.textContent = fr && LANG_FR[key] ? LANG_FR[key] : node.dataset.i18nAr;
+  });
+  $$('[data-i18n-html]').forEach((node) => {
+    const key = node.dataset.i18nHtml;
+    if (node.dataset.i18nAr === undefined) node.dataset.i18nAr = node.innerHTML;
+    node.innerHTML = fr && LANG_FR[key] ? LANG_FR[key] : node.dataset.i18nAr;
+  });
+  $$('[data-i18n-aria]').forEach((node) => {
+    const key = node.dataset.i18nAria;
+    if (node.dataset.i18nAr === undefined) node.dataset.i18nAr = node.getAttribute('aria-label') || '';
+    node.setAttribute('aria-label', fr && LANG_FR[key] ? LANG_FR[key] : node.dataset.i18nAr);
+  });
+
+  const topbar = $('.topbar');
+  const menu = $('#screen-menu');
+  [topbar, menu].forEach((node) => {
+    if (!node) return;
+    node.dir = fr ? 'ltr' : 'rtl';
+    node.lang = fr ? 'fr' : 'ar';
+  });
+  document.title = LANG_TITLES[state.lang];
+  const desc = $('meta[name="description"]');
+  if (desc) desc.setAttribute('content', LANG_DESCRIPTIONS[state.lang]);
+  $$('#langSwitch .lang-btn').forEach((button) => {
+    button.classList.toggle('is-active', button.dataset.lang === state.lang);
+    button.setAttribute('aria-pressed', String(button.dataset.lang === state.lang));
+  });
+  renderFact(0, true);
+  renderSoundIcon();
+}
+
+function initLanguage() {
+  const buttons = $$('#langSwitch .lang-btn');
+  if (!buttons.length) return;
+  buttons.forEach((button) => {
+    button.addEventListener('click', () => {
+      if (button.dataset.lang === state.lang) return;
+      applyLanguage(button.dataset.lang);
+      beep(640, 0.05);
+    });
+  });
+  applyLanguage(currentLang());
+}
+
 
 /* ------------------------------------------------------------------------- */
 /* Utilities                                                                 */
@@ -182,6 +310,8 @@ function showScreen(name) {
   target.classList.add('active');
   state.renderedScreen = name;
   $('#exitBtn').hidden = name === 'menu';
+  const langSwitch = $('#langSwitch');
+  if (langSwitch) langSwitch.hidden = name !== 'menu';
   if (changed) window.scrollTo({ top: 0, behavior: 'auto' });
 }
 
@@ -189,7 +319,7 @@ function updateRoomPill() {
   const pill = $('#roomPill');
   if (state.code && state.room) {
     pill.hidden = false;
-    pill.innerHTML = `<span class="room-pill-label">غرفة</span><strong>${state.code}</strong>`;
+    pill.innerHTML = `<span class="room-pill-label">${state.lang === 'fr' ? 'Salle' : 'غرفة'}</span><strong>${state.code}</strong>`;
   } else {
     pill.hidden = true;
   }
@@ -263,6 +393,10 @@ async function verifyRoomAlive() {
 
 function connectStream() {
   if (!state.code) return;
+  if (state.config && state.config.realtime === false) {
+    fallBackToPolling();
+    return;
+  }
   stopPolling();
   if (state.source) state.source.close();
   state.streamFailures = 0;
@@ -339,7 +473,7 @@ function updateSetupPreview() {
 
   $('#setupRole').textContent = state.hostPlays ? 'مضيف ولاعب' : 'مضيف فقط';
   $('#setupPlayers').textContent = state.limit === 'unlimited' ? 'غير محدود' : `${state.limit} لاعبين`;
-  $('#setupTime').textContent = `${state.timeValues[0]} ثانية`;
+  $('#setupTime').textContent = '5 دقائق';
   $('#setupReady').textContent = ready
     ? 'كل شيء جاهز! يمكنك إنشاء الغرفة.'
     : (!roomNameReady ? 'اكتب اسم الغرفة لإتمام الإعداد' : 'اكتب اسمك كلاعب لإتمام الإعداد');
@@ -440,9 +574,9 @@ function renderLobby() {
   if (players.length < 1) {
     $('#startNote').textContent = 'لا يمكن البدء حتى ينضم لاعب واحد على الأقل.';
   } else if (state.role === 'host' && state.playerToken) {
-    $('#startNote').textContent = `جاهز للبدء — ${players.length} لاعب، وأنت تلعب معهم.`;
+    $('#startNote').textContent = `جاهز للبدء — ${players.length} لاعب، ولكم 5 دقائق للإجابة عن الأسئلة السبعة.`;
   } else {
-    $('#startNote').textContent = `جاهز للبدء — ${players.length} لاعب في الغرفة.`;
+    $('#startNote').textContent = `جاهز للبدء — ${players.length} لاعب، ولكم 5 دقائق للإجابة عن الأسئلة السبعة.`;
   }
 
   const input = $('#shareUrlInput');
@@ -458,37 +592,63 @@ function stopTimer() {
   state.timerId = null;
 }
 
+function formatClock(ms) {
+  const total = Math.max(0, Math.ceil(ms / 1000));
+  const minutes = Math.floor(total / 60);
+  const seconds = total % 60;
+  return `${minutes}:${String(seconds).padStart(2, '0')}`;
+}
+
 function startTimer() {
   stopTimer();
   const room = state.room;
-  const index = room.questionIndex;
-  const total = room.questionSeconds[index] * 1000;
-  const deadline = (room.deadline ?? 0) * 1000;
+  if (!room || room.status !== 'playing') return;
+  const total = Math.max(1, Number(room.durationSeconds) || 300) * 1000;
+  const deadline = Number(room.deadline) * 1000;
+  if (!Number.isFinite(deadline) || deadline <= 0) return;
   const ring = $('#timerProgress');
-  const wrap = $('.timer-wrap');
+  const wrap = $('#quizTimer');
+  const radius = ring ? ring.r.baseVal.value : 52;
+  const circumference = 2 * Math.PI * radius;
+  if (ring) {
+    ring.style.strokeDasharray = `${circumference} ${circumference}`;
+    ring.style.strokeDashoffset = '0';
+  }
 
   const tick = () => {
     const remaining = Math.max(0, deadline - (Date.now() + state.clockOffset));
-    $('#timerText').textContent = String(Math.ceil(remaining / 1000));
-    ring.style.strokeDashoffset = String(264 * (1 - remaining / total));
-    wrap.classList.toggle('urgent', remaining <= 5000);
+    const label = $('#timerText');
+    if (label) {
+      const next = formatClock(remaining);
+      if (label.textContent !== next) {
+        label.textContent = next;
+        label.classList.remove('is-ticking');
+        void label.offsetWidth;
+        label.classList.add('is-ticking');
+      }
+    }
+    if (ring) {
+      const visible = circumference * Math.min(1, Math.max(0, remaining / total));
+      ring.style.strokeDasharray = `${visible} ${circumference}`;
+    }
+    if (wrap) {
+      wrap.classList.toggle('urgent', remaining <= 60000);
+      wrap.classList.toggle('critical', remaining <= 15000);
+    }
     if (remaining <= 0) {
+      stopTimer();
       if (!state.expired) {
         state.expired = true;
         beep(300, 0.2, 'square');
-        $$('.option').forEach((option) => { option.disabled = true; });
-        $('#answerStatus').innerHTML = `${icon('clock')} انتهى الوقت.`;
-        if (state.role === 'host') $('#revealBtn').disabled = false;
+        applyQuizLocks();
+        setAnswerStatus();
+        const submit = $('#submitAnswersBtn');
+        if (submit) submit.disabled = true;
       }
-      stopTimer();
     }
   };
   tick();
-  if (deadline > Date.now() + state.clockOffset) state.timerId = setInterval(tick, 100);
-}
-
-function answerStoreKey(index) {
-  return `sida:answer:${state.code}:${state.playerId || 'guest'}:${index}`;
+  if (deadline > Date.now() + state.clockOffset) state.timerId = setInterval(tick, 250);
 }
 
 function myPlayer() {
@@ -498,204 +658,262 @@ function myPlayer() {
   return state.room.players.find((player) => player.id === id) || null;
 }
 
-function renderDeckRail(index) {
-  const rail = $('#deckRail');
-  if (!rail) return;
-  rail.innerHTML = QUESTIONS.map((question, i) => {
-    const status = i < index ? 'is-done' : (i === index ? 'is-current' : '');
-    const mark = i < index ? icon('check') : String(i + 1);
-    return `
-      <div class="step-dot ${status}" title="${escapeHtml(question.title)}" aria-label="السؤال ${i + 1}">
-        <span>${mark}</span>
-      </div>`;
-  }).join('');
-  requestAnimationFrame(() => {
-    const current = rail.querySelector('.step-dot.is-current');
-    if (current && rail.scrollWidth > rail.clientWidth + 2) {
-      current.scrollIntoView({ block: 'nearest', inline: 'center' });
+function draftKey() {
+  return `sida:draft:${state.code}:${state.playerId || 'guest'}`;
+}
+
+function saveDraft() {
+  store.set(draftKey(), JSON.stringify(state.answers));
+}
+
+function loadDraft() {
+  const room = state.room;
+  if (!room || state.draftLoadedFor === room.code) return;
+  state.draftLoadedFor = room.code;
+  state.answers = {};
+  const raw = store.get(draftKey());
+  if (!raw) return;
+  try {
+    const parsed = JSON.parse(raw);
+    for (let index = 0; index < QUESTION_COUNT; index += 1) {
+      const key = parsed?.[index] ?? parsed?.[String(index)];
+      if (OPTION_LETTERS.includes(key)) state.answers[index] = key;
     }
+  } catch (_) { /* ignore a broken draft */ }
+}
+
+function buildQuizSheet() {
+  const sheet = $('#quizSheet');
+  if (!sheet) return;
+  sheet.innerHTML = QUESTIONS.map((question, index) => `
+    <article class="quiz-question" data-question="${index}">
+      <div class="quiz-question-media">
+        <img src="${escapeHtml(question.image || '')}" alt="${escapeHtml(question.imageAlt || '')}" width="960" height="640" loading="lazy" decoding="async" />
+        <span class="quiz-question-number">${String(index + 1).padStart(2, '0')}</span>
+      </div>
+      <div class="quiz-question-body">
+        <div class="quiz-question-head">
+          <div class="quiz-question-copy">
+            <h3>${escapeHtml(question.title)}</h3>
+            ${question.note ? `<p>${escapeHtml(question.note)}</p>` : ''}
+          </div>
+          <span class="quiz-question-tag" data-tag="${index}">بدون إجابة</span>
+        </div>
+        <div class="options-grid quiz-options">
+          ${question.options.map((option, optionIndex) => `
+            <button type="button" class="option" data-question="${index}" data-key="${option.key}">
+              <span class="option-letter">${OPTION_LETTERS[optionIndex]}</span>
+              <span class="option-text">${escapeHtml(option.text)}</span>
+              <span class="option-check">${icon('check')}</span>
+            </button>`).join('')}
+        </div>
+      </div>
+    </article>`).join('');
+}
+
+function applyQuizLocks() {
+  const locked = state.submitted || state.expired;
+  $$('#quizSheet .option').forEach((option) => {
+    const index = Number(option.dataset.question);
+    option.classList.toggle('selected', state.answers[index] === option.dataset.key);
+    option.disabled = locked;
   });
+  $$('#quizSheet .quiz-question').forEach((card) => {
+    const index = Number(card.dataset.question);
+    const chosen = state.answers[index];
+    const tag = card.querySelector('[data-tag]');
+    card.classList.toggle('is-answered', Boolean(chosen));
+    if (tag) tag.textContent = chosen ? `اخترت ${chosen}` : 'بدون إجابة';
+  });
+}
+
+function renderHostProgress() {
+  const room = state.room;
+  const panel = $('#hostProgressPanel');
+  if (!room || !panel) return;
+  panel.hidden = state.role !== 'host';
+  if (state.role !== 'host') return;
+  const total = room.players.length;
+  const completed = room.players.filter((player) => player.completed).length;
+  const count = $('#answeredCount');
+  if (count) count.textContent = `${completed} من ${total}`;
+  const meter = $('#answeredMeter');
+  if (meter) meter.style.width = total ? `${(completed / total) * 100}%` : '0%';
+  const list = $('#hostProgressList');
+  if (!list) return;
+  list.innerHTML = room.players.length
+    ? room.players.map((player) => `
+        <div class="host-progress-row">
+          ${avatarHtml(player)}
+          <span class="player-name">${escapeHtml(player.name)}${room.hostPlayerId === player.id ? ' <span class="host-chip">مضيف</span>' : ''}</span>
+          <span class="host-progress-state ${player.completed ? 'is-done' : ''}">${player.completed ? 'أنهى' : `${player.answeredCount ?? 0} / ${QUESTION_COUNT}`}</span>
+        </div>`).join('')
+    : '<div class="player-empty">لا يوجد لاعبون بعد.</div>';
+}
+
+function setAnswerStatus() {
+  const room = state.room;
+  const status = $('#answerStatus');
+  if (!room || !status) return;
+  const isHost = state.role === 'host';
+  const plays = Boolean(state.playerToken);
+  const hostOnly = isHost && !plays;
+  const me = myPlayer();
+  const answered = Object.keys(state.answers).length;
+
+  if (hostOnly) {
+    const completed = room.players.filter((player) => player.completed).length;
+    status.className = 'answer-status';
+    status.innerHTML = `${icon('users')} ${completed} من ${room.players.length} أنهوا الإجابات. ستظهر النتائج تلقائيًا عند اكتمال الجميع أو انتهاء الوقت.`;
+    return;
+  }
+  if (state.submitted || me?.completed) {
+    status.className = 'answer-status success';
+    status.innerHTML = `${icon('check-circle')} تم إرسال إجاباتك. انتظر بقية اللاعبين لعرض النتائج.`;
+  } else if (state.expired) {
+    status.className = 'answer-status';
+    status.innerHTML = `${icon('clock')} انتهى الوقت. تُحتسب الإجابات المسجلة.`;
+  } else if (answered >= QUESTION_COUNT) {
+    status.className = 'answer-status success';
+    status.innerHTML = `${icon('check-circle')} أجبت عن جميع الأسئلة. اضغط «إرسال الإجابات» لإنهاء دورك.`;
+  } else {
+    status.className = 'answer-status';
+    status.innerHTML = `${icon('info')} أجبت عن ${answered} من ${QUESTION_COUNT}. يمكنك تغيير اختياراتك قبل الإرسال.`;
+  }
 }
 
 function renderQuestion() {
   const room = state.room;
-  const index = room.questionIndex;
-  const question = QUESTIONS[index];
-  if (!question) return;
+  if (!room) return;
 
-  $('#qIndex').textContent = String(index + 1);
+  loadDraft();
+  const isHost = state.role === 'host';
+  const plays = Boolean(state.playerToken);
+  const hostOnly = isHost && !plays;
+  const me = myPlayer();
+  state.submitted = Boolean(me?.completed);
+  state.expired = Boolean(room.deadline) && Number(room.deadline) * 1000 <= Date.now() + state.clockOffset;
+
   $('#qTotal').textContent = String(QUESTION_COUNT);
   $('#qRoomName').textContent = room.name;
-  $('#qNumber').textContent = String(index + 1).padStart(2, '0');
-  $('#qBadge').textContent = 'سؤال توعوي';
-  $('#qTitle').textContent = question.title;
-  $('#qNote').textContent = question.note;
-  renderDeckRail(index);
-  const progress = $('#qProgress');
-  if (progress) progress.style.width = `${((index + 1) / QUESTION_COUNT) * 100}%`;
+  $('#qNumber').textContent = String(QUESTION_COUNT).padStart(2, '0');
 
-  const fresh = state.renderedQuestion !== index;
-  if (fresh) {
-    state.renderedQuestion = index;
-    state.expired = false;
-    const stored = store.get(answerStoreKey(index));
-    state.selectedAnswer = stored && ['A', 'B', 'C', 'D'].includes(stored) ? stored : null;
-    $('#optionsGrid').innerHTML = question.options.map((option, optionIndex) => `
-      <button type="button" class="option" data-key="${option.key}" style="animation-delay:${optionIndex * 60}ms">
-        <span class="option-letter">${OPTION_LETTERS[optionIndex]}</span>
-        <span class="option-text">${escapeHtml(option.text)}</span>
-        <span class="option-check">${icon('check')}</span>
-      </button>
-    `).join('');
-    const card = $('#screen-question .question-card');
-    if (card) {
-      card.style.animation = 'none';
-      void card.offsetWidth;
-      card.style.animation = '';
-    }
-  }
-
-  const deadlineMs = Number(room.deadline) * 1000;
-  const expired = !Number.isFinite(deadlineMs) || deadlineMs <= Date.now() + state.clockOffset;
-  state.expired = expired;
-
-  const isHost = state.role === 'host';
-  const plays = Boolean(state.playerToken) || (isHost && Boolean(room.hostPlayerId) && room.hostPlayerId === state.playerId);
-  const me = myPlayer();
-  const answered = Boolean(me?.answered) || Boolean(state.selectedAnswer);
-  const locked = (isHost && !plays) || answered || state.expired;
-
-  $$('#optionsGrid .option').forEach((option) => {
-    option.disabled = locked;
-    option.classList.toggle('selected', option.dataset.key === state.selectedAnswer);
-  });
-
-  const status = $('#answerStatus');
-  if (answered) {
-    status.className = 'answer-status success';
-    status.innerHTML = `${icon('check-circle')} تم تسجيل إجابتك${state.selectedAnswer ? ` (${state.selectedAnswer})` : ''}. ${isHost ? 'يمكنك كشف النتيجة الآن.' : 'انتظر المضيف.'}`;
-  } else if (state.expired) {
-    status.className = 'answer-status';
-    status.innerHTML = `${icon('clock')} انتهى وقت السؤال.`;
-  } else if (isHost && !plays) {
-    status.className = 'answer-status';
-    status.innerHTML = `${icon('users')} اللاعبون يختارون إجاباتهم الآن…`;
-  } else if (isHost && plays) {
-    status.className = 'answer-status';
-    status.innerHTML = `${icon('info')} اختر إجابتك، ثم اكشف النتيجة عندما يجهز الجميع.`;
+  const sheet = $('#quizSheet');
+  if (hostOnly) {
+    if (sheet) sheet.hidden = true;
+    $('#qBadge').textContent = 'غرفة مباشرة';
+    $('#qTitle').textContent = 'المشاركون يجيبون على الأسئلة';
+    $('#qNote').textContent = 'سيظهر الترتيب النهائي تلقائيًا عندما ينهي جميع اللاعبين أو ينتهي الوقت.';
+    const counterLabel = $('#qCounterLabel');
+    if (counterLabel) counterLabel.textContent = 'أنهوا';
+    const completedPlayers = room.players.filter((player) => player.completed).length;
+    $('#qIndex').textContent = String(completedPlayers);
+    $('#qTotal').textContent = String(room.players.length || 0);
   } else {
-    status.className = 'answer-status';
-    status.innerHTML = `${icon('info')} اختر إجابة واحدة فقط.`;
+    if (sheet) sheet.hidden = false;
+    $('#qBadge').textContent = '5 دقائق لكل الأسئلة';
+    $('#qTitle').textContent = 'أجب عن الأسئلة السبعة قبل انتهاء الوقت';
+    $('#qNote').textContent = 'يمكنك التنقل بين الأسئلة وتغيير إجاباتك قبل الإرسال. تُغلق الإجابات تلقائيًا عند انتهاء الوقت.';
+    const counterLabel = $('#qCounterLabel');
+    if (counterLabel) counterLabel.textContent = 'أجبت';
+    $('#qTotal').textContent = String(QUESTION_COUNT);
+    if (state.quizBuiltFor !== room.code) {
+      buildQuizSheet();
+      state.quizBuiltFor = room.code;
+    }
+    applyQuizLocks();
+    $('#qIndex').textContent = String(Object.keys(state.answers).length);
   }
 
-  const totalPlayers = room.players.length;
-  const answeredCount = room.players.filter((player) => player.answered).length;
-  $('#answeredCount').textContent = `${answeredCount} من ${totalPlayers}`;
-  $('#answeredMeter').style.width = totalPlayers ? `${(answeredCount / totalPlayers) * 100}%` : '0%';
-  $('#hostGameControls').hidden = !isHost;
-  $('#revealBtn').disabled = !(answeredCount >= totalPlayers && totalPlayers > 0) && !state.expired;
+  const answered = hostOnly ? 0 : Object.keys(state.answers).length;
+  const completedPlayers = room.players.filter((player) => player.completed).length;
+  const ratio = hostOnly
+    ? (room.players.length ? completedPlayers / room.players.length : 0)
+    : answered / QUESTION_COUNT;
+  const progress = $('#qProgress');
+  if (progress) progress.style.width = `${Math.round(ratio * 100)}%`;
+
+  renderHostProgress();
+  setAnswerStatus();
+
+  const submit = $('#submitAnswersBtn');
+  if (submit) {
+    submit.hidden = hostOnly;
+    submit.disabled = hostOnly || state.submitted || state.expired || answered < QUESTION_COUNT;
+  }
 
   startTimer();
 }
 
-async function submitAnswer(key) {
-  if (state.selectedAnswer || state.expired) return;
-  const asHost = state.role === 'host' && state.room?.hostPlayerId === state.playerId;
-  if (!state.playerToken && !asHost) return;
-  state.selectedAnswer = key;
-  store.set(answerStoreKey(state.room.questionIndex), key);
-  beep(740, 0.07);
-  $$('#optionsGrid .option').forEach((option) => { option.disabled = true; });
-  const status = $('#answerStatus');
-  status.className = 'answer-status success';
-  status.innerHTML = `${icon('check-circle')} تم إرسال إجابتك (${key}). ${state.role === 'host' ? 'يمكنك كشف النتيجة الآن.' : 'انتظر المضيف.'}`;
+async function chooseAnswer(index, key) {
+  if (state.submitted || state.expired) return;
+  if (state.answers[index] === key) return;
+  const previous = state.answers[index];
+  state.answers[index] = key;
+  saveDraft();
+  beep(700, 0.05);
+  applyQuizLocks();
+  setAnswerStatus();
+  const answered = Object.keys(state.answers).length;
+  $('#qIndex').textContent = String(answered);
+  const progress = $('#qProgress');
+  if (progress) progress.style.width = `${Math.round((answered / QUESTION_COUNT) * 100)}%`;
+  const submit = $('#submitAnswersBtn');
+  if (submit) submit.disabled = answered < QUESTION_COUNT;
   try {
     await api(`/api/room/${state.code}/answer`, {
       method: 'POST',
       body: {
         token: state.playerToken || '',
-        hostToken: asHost ? state.hostToken : '',
-        questionIndex: state.room.questionIndex,
+        hostToken: state.role === 'host' ? state.hostToken : '',
+        questionIndex: index,
         answer: key,
       },
     });
   } catch (error) {
-    state.selectedAnswer = null;
-    store.remove(answerStoreKey(state.room.questionIndex));
+    if (previous) state.answers[index] = previous;
+    else delete state.answers[index];
+    saveDraft();
+    applyQuizLocks();
+    setAnswerStatus();
     if (sessionLost(error)) return;
-    toast(error.message, 'error');
-    const deadlineMs = Number(state.room.deadline) * 1000;
-    if (!Number.isFinite(deadlineMs) || deadlineMs <= Date.now() + state.clockOffset) {
+    if (error.status === 409) {
       state.expired = true;
-      renderQuestion();
-    } else {
-      $$('#optionsGrid .option').forEach((option) => { option.disabled = false; });
+      applyQuizLocks();
+      setAnswerStatus();
     }
+    toast(error.message, 'error');
   }
 }
 
-/* ------------------------------------------------------------------------- */
-/* Screen: reveal                                                            */
-/* ------------------------------------------------------------------------- */
-function renderReveal() {
-  stopTimer();
-  const room = state.room;
-  const index = room.questionIndex;
-  const question = QUESTIONS[index];
-  const correctKeys = room.correctKeys || [];
-  const me = myPlayer();
-  const myChoice = me?.choice || store.get(answerStoreKey(index));
-
-  $('#rIndex').textContent = `السؤال ${index + 1} من ${QUESTION_COUNT}`;
-  $('#rTitle').textContent = question.title;
-  $('#rNote').textContent = question.note;
-
-  $('#rOptions').innerHTML = question.options.map((option, optionIndex) => {
-    const isCorrect = correctKeys.includes(option.key);
-    const isMineWrong = option.key === myChoice && !isCorrect;
-    const classes = ['reveal-option'];
-    if (isCorrect) classes.push('is-correct');
-    if (isMineWrong) classes.push('is-wrong');
-    const mark = isCorrect ? `${icon('check')} صحيحة` : (isMineWrong ? `${icon('x')} إجابتك` : '');
-    return `
-      <div class="${classes.join(' ')}" style="animation-delay:${optionIndex * 70}ms">
-        <span class="option-letter">${OPTION_LETTERS[optionIndex]}</span>
-        <span>${escapeHtml(option.text)}</span>
-        <span class="mark">${mark}</span>
-      </div>`;
-  }).join('');
-
-  const sorted = [...room.players].sort((a, b) => b.score - a.score || a.joinedAt - b.joinedAt);
-  $('#revealScoreCount').textContent = `${sorted.length} لاعب`;
-  $('#scoreBoard').innerHTML = sorted.map((player, i) => {
-    const gained = player.correct ? '+1' : '+0';
-    const hostChip = room.hostPlayerId === player.id ? ' <span class="host-chip">مضيف</span>' : '';
-    return `
-      <div class="score-row" style="animation-delay:${i * 55}ms">
-        <span class="score-fill" style="width:${(player.score / QUESTION_COUNT) * 100}%"></span>
-        ${avatarHtml(player)}
-        <span class="player-name">${escapeHtml(player.name)}${hostChip}</span>
-        <span class="choice-mini">${player.choice ? `(${player.choice})` : '(—)'}</span>
-        <span class="plus ${player.correct ? 'gained' : ''}">${gained}</span>
-        <span class="total">${player.score}</span>
-      </div>`;
-  }).join('');
-
-  const isHost = state.role === 'host';
-  $('#hostNext').hidden = !isHost;
-  $('#revealSpectator').hidden = isHost;
-  $('#nextBtn').disabled = false;
-  $('#nextBtn').innerHTML = index === QUESTION_COUNT - 1
-    ? `<span>عرض النتائج النهائية</span>${icon('trophy')}`
-    : `<span>السؤال التالي</span>${icon('arrow-left')}`;
-
-  if (isHost) {
-    beep(760, 0.12);
-  } else if (me?.correct) {
-    beep(880, 0.14);
-    confetti(24);
-  } else {
-    beep(420, 0.12, 'triangle');
+async function submitAllAnswers() {
+  if (state.submitted || state.expired) return;
+  if (Object.keys(state.answers).length < QUESTION_COUNT) {
+    toast('أجب عن جميع الأسئلة أولًا.', 'error');
+    return;
+  }
+  const button = $('#submitAnswersBtn');
+  if (button) button.disabled = true;
+  try {
+    await api(`/api/room/${state.code}/submit`, {
+      method: 'POST',
+      body: {
+        token: state.playerToken || '',
+        hostToken: state.role === 'host' ? state.hostToken : '',
+      },
+    });
+    state.submitted = true;
+    store.remove(draftKey());
+    applyQuizLocks();
+    setAnswerStatus();
+    if (button) button.disabled = true;
+    beep(820, 0.1);
+    toast('تم إرسال إجاباتك', 'success');
+  } catch (error) {
+    if (sessionLost(error)) return;
+    toast(error.message, 'error');
+    if (button) button.disabled = Object.keys(state.answers).length < QUESTION_COUNT;
+    if (error.status === 409) renderQuestion();
   }
 }
 
@@ -779,10 +997,42 @@ function renderFinal() {
         </div>`).join('')
     : '<div class="player-empty">لا يوجد لاعبون إضافيون — الجميع على المنصة.</div>';
 
+  renderReview();
+
   $('#newRoomBtn').hidden = state.role !== 'host';
   confetti(70);
   chord();
   window.scrollTo({ top: 0, behavior: 'auto' });
+}
+
+function renderReview() {
+  const room = state.room;
+  const list = $('#reviewList');
+  if (!room || !list) return;
+  const correctKeys = room.correctKeys || [];
+  const me = myPlayer();
+  const myAnswers = me?.answers || {};
+  list.innerHTML = QUESTIONS.map((question, index) => {
+    const correct = correctKeys[index] || [];
+    const mine = myAnswers[index] ?? myAnswers[String(index)] ?? null;
+    const isCorrect = Boolean(mine) && correct.includes(mine);
+    const stateClass = !mine ? 'is-empty' : (isCorrect ? 'is-correct' : 'is-wrong');
+    const correctText = correct
+      .map((key) => `${key}) ${escapeHtml(question.options.find((option) => option.key === key)?.text || '')}`)
+      .join(' — ');
+    const mineText = !mine
+      ? 'لم تُجب'
+      : (isCorrect ? `${icon('check')} إجابتك صحيحة` : `${icon('x')} إجابتك ${mine}`);
+    return `
+      <div class="review-row ${stateClass}">
+        <span class="review-num">${String(index + 1).padStart(2, '0')}</span>
+        <div class="review-copy">
+          <strong>${escapeHtml(question.title)}</strong>
+          <span class="review-answer">${correctText}</span>
+        </div>
+        <span class="review-state">${mineText}</span>
+      </div>`;
+  }).join('');
 }
 
 function resultText() {
@@ -805,11 +1055,6 @@ function onRoom(room) {
   if (room.status === 'finished') {
     showScreen('final');
     if (previousStatus !== 'finished') renderFinal();
-    return;
-  }
-  if (room.status === 'revealed') {
-    showScreen('reveal');
-    if (previousStatus !== 'revealed' || $('#rOptions').children.length === 0) renderReveal();
     return;
   }
   if (room.status === 'playing') {
@@ -857,7 +1102,10 @@ function exitToMenu(force = false) {
   state.hostToken = null;
   state.playerToken = null;
   state.playerId = null;
-  state.selectedAnswer = null;
+  state.answers = {};
+  state.draftLoadedFor = null;
+  state.quizBuiltFor = null;
+  state.submitted = false;
   state.renderedQuestion = -1;
   state.expired = false;
   state.streamFailures = 0;
@@ -920,6 +1168,8 @@ async function restoreSession() {
 /* ------------------------------------------------------------------------- */
 $('#hostBtn').addEventListener('click', () => { beep(620, 0.07); showScreen('create'); });
 $('#openJoinBtn').addEventListener('click', () => { beep(560, 0.07); showScreen('join'); });
+$('#footerHostBtn').addEventListener('click', () => { beep(620, 0.07); showScreen('create'); });
+$('#footerJoinBtn').addEventListener('click', () => { beep(560, 0.07); showScreen('join'); });
 $('#brandHome').addEventListener('click', () => exitToMenu());
 $('#brandHome').addEventListener('keydown', (event) => {
   if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); exitToMenu(); }
@@ -944,15 +1194,6 @@ $('#limitChips').addEventListener('click', (event) => {
   $$('#limitChips .chip').forEach((node) => node.classList.toggle('selected', node === chip));
   updateSetupPreview();
   beep(540, 0.05);
-});
-
-$('#timePresets').addEventListener('click', (event) => {
-  const chip = event.target.closest('.chip');
-  if (!chip) return;
-  state.timeValues = Array(QUESTION_COUNT).fill(Number(chip.dataset.value));
-  $$('#timePresets .chip').forEach((node) => node.classList.toggle('selected', node === chip));
-  updateSetupPreview();
-  beep(600, 0.05);
 });
 
 $('#hostMode').addEventListener('click', (event) => {
@@ -982,7 +1223,6 @@ $('#createBtn').addEventListener('click', async () => {
       body: {
         name,
         maxPlayers: state.limit,
-        questionSeconds: state.timeValues,
         hostPlays: state.hostPlays,
         hostName,
       },
@@ -992,6 +1232,10 @@ $('#createBtn').addEventListener('click', async () => {
     state.playerToken = data.token || null;
     state.playerId = data.playerId || null;
     state.renderedQuestion = -1;
+    state.answers = {};
+    state.draftLoadedFor = null;
+    state.quizBuiltFor = null;
+    state.submitted = false;
     storeSession(data.code);
     onRoom(data.room);
     beep(760, 0.1);
@@ -1056,6 +1300,10 @@ $('#joinBtn').addEventListener('click', async () => {
     state.playerToken = data.token;
     state.playerId = data.playerId;
     state.renderedQuestion = -1;
+    state.answers = {};
+    state.draftLoadedFor = null;
+    state.quizBuiltFor = null;
+    state.submitted = false;
     storeSession(code);
     onRoom(data.room);
     beep(720, 0.1);
@@ -1089,39 +1337,13 @@ $('#startBtn').addEventListener('click', async () => {
   }
 });
 
-$('#optionsGrid').addEventListener('click', (event) => {
+$('#quizSheet').addEventListener('click', (event) => {
   const option = event.target.closest('.option');
-  if (option && !option.disabled) submitAnswer(option.dataset.key);
+  if (!option || option.disabled) return;
+  chooseAnswer(Number(option.dataset.question), option.dataset.key);
 });
 
-$('#revealBtn').addEventListener('click', async () => {
-  const button = $('#revealBtn');
-  if (button.disabled) return;
-  button.disabled = true;
-  try {
-    await api(`/api/room/${state.code}/reveal`, { method: 'POST', body: { hostToken: state.hostToken } });
-    beep(900, 0.12);
-  } catch (error) {
-    if (sessionLost(error)) return;
-    toast(error.message, 'error');
-    button.disabled = false;
-  }
-});
-
-$('#nextBtn').addEventListener('click', async () => {
-  const button = $('#nextBtn');
-  if (button.disabled) return;
-  button.disabled = true;
-  try {
-    await api(`/api/room/${state.code}/next`, { method: 'POST', body: { hostToken: state.hostToken } });
-    state.renderedQuestion = -1;
-    beep(680, 0.08);
-  } catch (error) {
-    if (sessionLost(error)) return;
-    toast(error.message, 'error');
-    button.disabled = false;
-  }
-});
+$('#submitAnswersBtn').addEventListener('click', submitAllAnswers);
 
 $('#copyCodeBtn').addEventListener('click', () => copyText(state.code, 'تم نسخ رمز الغرفة'));
 $('#copyLinkBtn').addEventListener('click', () => copyText(joinUrl(), 'تم نسخ رابط الدعوة'));
@@ -1181,25 +1403,9 @@ $('#finalHomeBtn').addEventListener('click', () => exitToMenu());
 $('#newRoomBtn').addEventListener('click', () => { if (exitToMenu()) showScreen('create'); });
 $('#copyResultBtn').addEventListener('click', () => copyText(resultText(), 'تم نسخ النتيجة'));
 
-/* Answer with the 1–4 keys, like a quiz buzzer. */
-document.addEventListener('keydown', (event) => {
-  if (state.renderedScreen !== 'question' || !state.playerToken) return;
-  const index = ['1', '2', '3', '4'].indexOf(event.key);
-  if (index === -1) return;
-  const option = $$('#optionsGrid .option')[index];
-  if (option && !option.disabled) {
-    event.preventDefault();
-    submitAnswer(option.dataset.key);
-  }
-});
-
-/* Keyboard: Escape returns to the menu, Space reveals when host is allowed. */
+/* Keyboard: Escape returns to the menu. */
 document.addEventListener('keydown', (event) => {
   if (event.key === 'Escape' && state.renderedScreen && state.renderedScreen !== 'menu') exitToMenu();
-  if (event.code === 'Space' && state.role === 'host' && state.renderedScreen === 'question' && !$('#revealBtn').disabled) {
-    event.preventDefault();
-    $('#revealBtn').click();
-  }
 });
 
 /* Recover cleanly after sleep, tab switches, or a dropped Wi-Fi connection. */
@@ -1218,27 +1424,44 @@ document.addEventListener('visibilitychange', () => {
 /* ------------------------------------------------------------------------- */
 /* Ambient details                                                            */
 /* ------------------------------------------------------------------------- */
-const FACTS = [
-  'العلاج المضاد للفيروسات يحمي المناعة ويمنع انتقال الفيروس للآخرين.',
-  'لا ينتقل الفيروس بالمصافحة أو العناق أو مشاركة الطعام.',
-  'الفحص المبكر يساعد على بدء العلاج في الوقت المناسب.',
-  'الشريط الأحمر رمز عالمي للتضامن مع المصابين.',
-];
+const FACTS = {
+  ar: [
+    'العلاج المضاد للفيروسات يحمي المناعة ويمنع انتقال الفيروس للآخرين.',
+    'لا ينتقل الفيروس بالمصافحة أو العناق أو مشاركة الطعام.',
+    'الفحص المبكر يساعد على بدء العلاج في الوقت المناسب.',
+    'الشريط الأحمر رمز عالمي للتضامن مع المصابين.',
+  ],
+  fr: [LANG_FR.fact1, LANG_FR.fact2, LANG_FR.fact3, LANG_FR.fact4],
+};
+
+function factList() {
+  return FACTS[state.lang] || FACTS.ar;
+}
+
+function renderFact(index, force) {
+  const text = $('#factText');
+  const dots = $('#factDots');
+  if (!text || !dots) return;
+  const list = factList();
+  const safeIndex = ((index % list.length) + list.length) % list.length;
+  state.factIndex = safeIndex;
+  if (force) dots.innerHTML = list.map((_, i) => `<span class="${i === safeIndex ? 'is-active' : ''}"></span>`).join('');
+  text.classList.remove('is-changing');
+  void text.offsetWidth;
+  text.textContent = list[safeIndex];
+  text.classList.add('is-changing');
+  $$('#factDots span').forEach((dot, i) => dot.classList.toggle('is-active', i === safeIndex));
+}
 
 function initFactTicker() {
   const text = $('#factText');
   const dots = $('#factDots');
   if (!text || !dots) return;
-  dots.innerHTML = FACTS.map((_, i) => `<span class="${i === 0 ? 'is-active' : ''}"></span>`).join('');
+  state.factIndex = 0;
+  renderFact(0, true);
   if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-  let index = 0;
   setInterval(() => {
-    index = (index + 1) % FACTS.length;
-    text.classList.remove('is-changing');
-    void text.offsetWidth;
-    text.textContent = FACTS[index];
-    text.classList.add('is-changing');
-    $$('#factDots span').forEach((dot, i) => dot.classList.toggle('is-active', i === index));
+    renderFact((state.factIndex || 0) + 1);
   }, 4800);
 }
 
@@ -1265,6 +1488,7 @@ function initCursorGlow() {
 /* Boot                                                                      */
 /* ------------------------------------------------------------------------- */
 async function boot() {
+  initLanguage();
   renderSoundIcon();
   initFactTicker();
   initCursorGlow();

@@ -23,7 +23,7 @@ def get(path):
         return json.loads(response.read().decode())
 
 
-created = post("/api/room", {"name": "SSE test", "maxPlayers": 2, "questionSeconds": [60] * 7})
+created = post("/api/room", {"name": "SSE test", "maxPlayers": 2})
 code = created["code"]
 host = created["hostToken"]
 

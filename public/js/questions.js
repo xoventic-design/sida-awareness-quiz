@@ -8,6 +8,8 @@ export const QUESTIONS = [
     short: 'طرق الانتقال',
     title: 'طرق انتقال فيروس SIDA',
     note: 'اختر الإجابة الصحيحة',
+    image: 'assets/q1.jpg',
+    imageAlt: 'مختصة مخبرية تفحص عينة دم',
     options: [
       { key: 'A', text: 'عن طريق الاتصال الجنسي غير المحمي مع الشريك غير المصاب.' },
       { key: 'B', text: 'عن طريق المصافحة.' },
@@ -20,6 +22,8 @@ export const QUESTIONS = [
     short: 'الأم والجنين',
     title: 'انتقال فيروس SIDA من الأم إلى الجنين',
     note: 'اختر الإجابة الصحيحة',
+    image: 'assets/q2.jpg',
+    imageAlt: 'امرأة حامل تحمل ملابس مولود جديد',
     options: [
       { key: 'A', text: 'خلال آخر فترة الحمل.' },
       { key: 'B', text: 'خلال الولادة.' },
@@ -31,6 +35,8 @@ export const QUESTIONS = [
     short: 'طرق لا تنقل',
     title: 'طرق يمكن انتقال فيروس SIDA عن طريقها',
     note: 'اختر الطريق الذي لا ينقل الفيروس',
+    image: 'assets/q3.jpg',
+    imageAlt: 'مصافحة بين شخصين',
     options: [
       { key: 'A', text: 'التسليم والعناق.' },
       { key: 'B', text: 'البعوض.' },
@@ -43,6 +49,8 @@ export const QUESTIONS = [
     short: 'الوضع في تونس',
     title: 'الحالة الوبائية بتونس',
     note: 'اختر الإجابة الصحيحة',
+    image: 'assets/q4.jpg',
+    imageAlt: 'باب أزرق في سيدي بوسعيد بتونس',
     options: [
       { key: 'A', text: 'يفوق 1%.' },
       { key: 'B', text: '1/10%.' },
@@ -54,6 +62,8 @@ export const QUESTIONS = [
     short: 'مراكز الكشف',
     title: 'هل يوجد في تونس مراكز للكشف أو التحليل عن فيروس SIDA؟',
     note: 'اختر الإجابة الصحيحة',
+    image: 'assets/q5.jpg',
+    imageAlt: 'جلسة استشارة وكشف في مركز صحي',
     options: [
       { key: 'A', text: 'موجودة مجانية.' },
       { key: 'B', text: 'موجودة بمقابل.' },
@@ -65,6 +75,8 @@ export const QUESTIONS = [
     short: 'التحليل',
     title: 'هل التحليل عن SIDA؟',
     note: 'اختر الإجابة الصحيحة',
+    image: 'assets/q6.jpg',
+    imageAlt: 'عدة اختبار سريع لفيروس نقص المناعة',
     options: [
       { key: 'A', text: 'تطوعياً.' },
       { key: 'B', text: 'يتطلب إعطاء هوية.' },
@@ -75,6 +87,8 @@ export const QUESTIONS = [
     short: 'الوقاية',
     title: 'الوقاية من انتقال الـ SIDA عن طريق',
     note: 'اختر الإجابة الصحيحة',
+    image: 'assets/q7.png',
+    imageAlt: 'واقيات ذكورية مغلّفة للوقاية',
     options: [
       { key: 'A', text: 'تعدد العلاقات الجنسية غير المحمية.' },
       { key: 'B', text: 'استعمال الواقي الذكري خلال العلاقة الجنسية.' },
